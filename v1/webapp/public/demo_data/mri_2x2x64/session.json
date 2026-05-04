@@ -1,0 +1,1516 @@
+{
+  "model": {
+    "name": "mri_2x2x64",
+    "display_name": "2L \u00b7 2H \u00b7 64d",
+    "description": "Original tiny model. ~100K params, val loss 1.75.",
+    "tokenizer": "char",
+    "source": "trained",
+    "n_layer": 2,
+    "n_head": 2,
+    "n_embd": 64,
+    "head_dim": 32,
+    "block_size": 16,
+    "vocab_size": 34,
+    "dropout": 0.0,
+    "bias": true,
+    "estimated_params": 103296,
+    "max_gen_tokens": 50,
+    "has_ckpt": true,
+    "trace": {
+      "blocks": null,
+      "heads": null,
+      "max_tensor_cells": null
+    },
+    "weights_source": "trained (val_loss=1.7541, step=5000)"
+  },
+  "prompt": "the king is",
+  "prompt_tokens": [
+    20,
+    8,
+    5,
+    0,
+    11,
+    9,
+    14,
+    7,
+    0,
+    9,
+    19
+  ],
+  "prompt_strs": [
+    "t",
+    "h",
+    "e",
+    " ",
+    "k",
+    "i",
+    "n",
+    "g",
+    " ",
+    "i",
+    "s"
+  ],
+  "generated_tokens": [
+    0,
+    20,
+    8,
+    5,
+    0,
+    19,
+    20,
+    1,
+    14,
+    4,
+    0,
+    20,
+    8,
+    5,
+    0,
+    19,
+    20,
+    1,
+    14,
+    4
+  ],
+  "generated_strs": [
+    " ",
+    "t",
+    "h",
+    "e",
+    " ",
+    "s",
+    "t",
+    "a",
+    "n",
+    "d",
+    " ",
+    "t",
+    "h",
+    "e",
+    " ",
+    "s",
+    "t",
+    "a",
+    "n",
+    "d"
+  ],
+  "completion": "the king is the stand the stand",
+  "n_steps": 20,
+  "sampling": {
+    "temperature": 0.0,
+    "top_k": null
+  },
+  "elapsed_seconds": 1.1911637783050537,
+  "steps": [
+    {
+      "idx": 0,
+      "input_token_ids": [
+        20,
+        8,
+        5,
+        0,
+        11,
+        9,
+        14,
+        7,
+        0,
+        9,
+        19
+      ],
+      "input_strs": [
+        "t",
+        "h",
+        "e",
+        " ",
+        "k",
+        "i",
+        "n",
+        "g",
+        " ",
+        "i",
+        "s"
+      ],
+      "context_truncated": false,
+      "predicted_token_id": 0,
+      "predicted_token_str": " ",
+      "predicted_prob": 0.8862229585647583,
+      "argmax_token_id": 0,
+      "argmax_token_str": " ",
+      "top_k": [
+        {
+          "token_id": 0,
+          "token_str": " ",
+          "prob": 0.8862229585647583
+        },
+        {
+          "token_id": 28,
+          "token_str": ",",
+          "prob": 0.02261499874293804
+        },
+        {
+          "token_id": 33,
+          "token_str": "\n",
+          "prob": 0.02095349319279194
+        },
+        {
+          "token_id": 1,
+          "token_str": "a",
+          "prob": 0.01696331985294819
+        },
+        {
+          "token_id": 19,
+          "token_str": "s",
+          "prob": 0.016028564423322678
+        }
+      ]
+    },
+    {
+      "idx": 1,
+      "input_token_ids": [
+        20,
+        8,
+        5,
+        0,
+        11,
+        9,
+        14,
+        7,
+        0,
+        9,
+        19,
+        0
+      ],
+      "input_strs": [
+        "t",
+        "h",
+        "e",
+        " ",
+        "k",
+        "i",
+        "n",
+        "g",
+        " ",
+        "i",
+        "s",
+        " "
+      ],
+      "context_truncated": false,
+      "predicted_token_id": 20,
+      "predicted_token_str": "t",
+      "predicted_prob": 0.17952540516853333,
+      "argmax_token_id": 20,
+      "argmax_token_str": "t",
+      "top_k": [
+        {
+          "token_id": 20,
+          "token_str": "t",
+          "prob": 0.17952540516853333
+        },
+        {
+          "token_id": 1,
+          "token_str": "a",
+          "prob": 0.11380981653928757
+        },
+        {
+          "token_id": 19,
+          "token_str": "s",
+          "prob": 0.07407557964324951
+        },
+        {
+          "token_id": 9,
+          "token_str": "i",
+          "prob": 0.07384853810071945
+        },
+        {
+          "token_id": 14,
+          "token_str": "n",
+          "prob": 0.05966855213046074
+        }
+      ]
+    },
+    {
+      "idx": 2,
+      "input_token_ids": [
+        20,
+        8,
+        5,
+        0,
+        11,
+        9,
+        14,
+        7,
+        0,
+        9,
+        19,
+        0,
+        20
+      ],
+      "input_strs": [
+        "t",
+        "h",
+        "e",
+        " ",
+        "k",
+        "i",
+        "n",
+        "g",
+        " ",
+        "i",
+        "s",
+        " ",
+        "t"
+      ],
+      "context_truncated": false,
+      "predicted_token_id": 8,
+      "predicted_token_str": "h",
+      "predicted_prob": 0.6762862801551819,
+      "argmax_token_id": 8,
+      "argmax_token_str": "h",
+      "top_k": [
+        {
+          "token_id": 8,
+          "token_str": "h",
+          "prob": 0.6762862801551819
+        },
+        {
+          "token_id": 15,
+          "token_str": "o",
+          "prob": 0.198799729347229
+        },
+        {
+          "token_id": 18,
+          "token_str": "r",
+          "prob": 0.03990926221013069
+        },
+        {
+          "token_id": 5,
+          "token_str": "e",
+          "prob": 0.02816392481327057
+        },
+        {
+          "token_id": 9,
+          "token_str": "i",
+          "prob": 0.024065587669610977
+        }
+      ]
+    },
+    {
+      "idx": 3,
+      "input_token_ids": [
+        20,
+        8,
+        5,
+        0,
+        11,
+        9,
+        14,
+        7,
+        0,
+        9,
+        19,
+        0,
+        20,
+        8
+      ],
+      "input_strs": [
+        "t",
+        "h",
+        "e",
+        " ",
+        "k",
+        "i",
+        "n",
+        "g",
+        " ",
+        "i",
+        "s",
+        " ",
+        "t",
+        "h"
+      ],
+      "context_truncated": false,
+      "predicted_token_id": 5,
+      "predicted_token_str": "e",
+      "predicted_prob": 0.5597506761550903,
+      "argmax_token_id": 5,
+      "argmax_token_str": "e",
+      "top_k": [
+        {
+          "token_id": 5,
+          "token_str": "e",
+          "prob": 0.5597506761550903
+        },
+        {
+          "token_id": 1,
+          "token_str": "a",
+          "prob": 0.15158702433109283
+        },
+        {
+          "token_id": 9,
+          "token_str": "i",
+          "prob": 0.1247747465968132
+        },
+        {
+          "token_id": 15,
+          "token_str": "o",
+          "prob": 0.08245392888784409
+        },
+        {
+          "token_id": 25,
+          "token_str": "y",
+          "prob": 0.04766327515244484
+        }
+      ]
+    },
+    {
+      "idx": 4,
+      "input_token_ids": [
+        20,
+        8,
+        5,
+        0,
+        11,
+        9,
+        14,
+        7,
+        0,
+        9,
+        19,
+        0,
+        20,
+        8,
+        5
+      ],
+      "input_strs": [
+        "t",
+        "h",
+        "e",
+        " ",
+        "k",
+        "i",
+        "n",
+        "g",
+        " ",
+        "i",
+        "s",
+        " ",
+        "t",
+        "h",
+        "e"
+      ],
+      "context_truncated": false,
+      "predicted_token_id": 0,
+      "predicted_token_str": " ",
+      "predicted_prob": 0.6362489461898804,
+      "argmax_token_id": 0,
+      "argmax_token_str": " ",
+      "top_k": [
+        {
+          "token_id": 0,
+          "token_str": " ",
+          "prob": 0.6362489461898804
+        },
+        {
+          "token_id": 18,
+          "token_str": "r",
+          "prob": 0.07612968981266022
+        },
+        {
+          "token_id": 14,
+          "token_str": "n",
+          "prob": 0.06084533408284187
+        },
+        {
+          "token_id": 25,
+          "token_str": "y",
+          "prob": 0.05960039049386978
+        },
+        {
+          "token_id": 13,
+          "token_str": "m",
+          "prob": 0.0565609335899353
+        }
+      ]
+    },
+    {
+      "idx": 5,
+      "input_token_ids": [
+        20,
+        8,
+        5,
+        0,
+        11,
+        9,
+        14,
+        7,
+        0,
+        9,
+        19,
+        0,
+        20,
+        8,
+        5,
+        0
+      ],
+      "input_strs": [
+        "t",
+        "h",
+        "e",
+        " ",
+        "k",
+        "i",
+        "n",
+        "g",
+        " ",
+        "i",
+        "s",
+        " ",
+        "t",
+        "h",
+        "e",
+        " "
+      ],
+      "context_truncated": false,
+      "predicted_token_id": 19,
+      "predicted_token_str": "s",
+      "predicted_prob": 0.10306091606616974,
+      "argmax_token_id": 19,
+      "argmax_token_str": "s",
+      "top_k": [
+        {
+          "token_id": 19,
+          "token_str": "s",
+          "prob": 0.10306091606616974
+        },
+        {
+          "token_id": 3,
+          "token_str": "c",
+          "prob": 0.08397293835878372
+        },
+        {
+          "token_id": 4,
+          "token_str": "d",
+          "prob": 0.07493145018815994
+        },
+        {
+          "token_id": 23,
+          "token_str": "w",
+          "prob": 0.06636029481887817
+        },
+        {
+          "token_id": 13,
+          "token_str": "m",
+          "prob": 0.06421496719121933
+        }
+      ]
+    },
+    {
+      "idx": 6,
+      "input_token_ids": [
+        8,
+        5,
+        0,
+        11,
+        9,
+        14,
+        7,
+        0,
+        9,
+        19,
+        0,
+        20,
+        8,
+        5,
+        0,
+        19
+      ],
+      "input_strs": [
+        "h",
+        "e",
+        " ",
+        "k",
+        "i",
+        "n",
+        "g",
+        " ",
+        "i",
+        "s",
+        " ",
+        "t",
+        "h",
+        "e",
+        " ",
+        "s"
+      ],
+      "context_truncated": true,
+      "predicted_token_id": 20,
+      "predicted_token_str": "t",
+      "predicted_prob": 0.20996145904064178,
+      "argmax_token_id": 20,
+      "argmax_token_str": "t",
+      "top_k": [
+        {
+          "token_id": 20,
+          "token_str": "t",
+          "prob": 0.20996145904064178
+        },
+        {
+          "token_id": 8,
+          "token_str": "h",
+          "prob": 0.13922463357448578
+        },
+        {
+          "token_id": 15,
+          "token_str": "o",
+          "prob": 0.12001863121986389
+        },
+        {
+          "token_id": 5,
+          "token_str": "e",
+          "prob": 0.08992327749729156
+        },
+        {
+          "token_id": 1,
+          "token_str": "a",
+          "prob": 0.08713117241859436
+        }
+      ]
+    },
+    {
+      "idx": 7,
+      "input_token_ids": [
+        5,
+        0,
+        11,
+        9,
+        14,
+        7,
+        0,
+        9,
+        19,
+        0,
+        20,
+        8,
+        5,
+        0,
+        19,
+        20
+      ],
+      "input_strs": [
+        "e",
+        " ",
+        "k",
+        "i",
+        "n",
+        "g",
+        " ",
+        "i",
+        "s",
+        " ",
+        "t",
+        "h",
+        "e",
+        " ",
+        "s",
+        "t"
+      ],
+      "context_truncated": true,
+      "predicted_token_id": 1,
+      "predicted_token_str": "a",
+      "predicted_prob": 0.35127511620521545,
+      "argmax_token_id": 1,
+      "argmax_token_str": "a",
+      "top_k": [
+        {
+          "token_id": 1,
+          "token_str": "a",
+          "prob": 0.35127511620521545
+        },
+        {
+          "token_id": 18,
+          "token_str": "r",
+          "prob": 0.24026814103126526
+        },
+        {
+          "token_id": 15,
+          "token_str": "o",
+          "prob": 0.1931360960006714
+        },
+        {
+          "token_id": 9,
+          "token_str": "i",
+          "prob": 0.10097339004278183
+        },
+        {
+          "token_id": 5,
+          "token_str": "e",
+          "prob": 0.08511188626289368
+        }
+      ]
+    },
+    {
+      "idx": 8,
+      "input_token_ids": [
+        0,
+        11,
+        9,
+        14,
+        7,
+        0,
+        9,
+        19,
+        0,
+        20,
+        8,
+        5,
+        0,
+        19,
+        20,
+        1
+      ],
+      "input_strs": [
+        " ",
+        "k",
+        "i",
+        "n",
+        "g",
+        " ",
+        "i",
+        "s",
+        " ",
+        "t",
+        "h",
+        "e",
+        " ",
+        "s",
+        "t",
+        "a"
+      ],
+      "context_truncated": true,
+      "predicted_token_id": 14,
+      "predicted_token_str": "n",
+      "predicted_prob": 0.35163581371307373,
+      "argmax_token_id": 14,
+      "argmax_token_str": "n",
+      "top_k": [
+        {
+          "token_id": 14,
+          "token_str": "n",
+          "prob": 0.35163581371307373
+        },
+        {
+          "token_id": 25,
+          "token_str": "y",
+          "prob": 0.2612206041812897
+        },
+        {
+          "token_id": 20,
+          "token_str": "t",
+          "prob": 0.15005137026309967
+        },
+        {
+          "token_id": 18,
+          "token_str": "r",
+          "prob": 0.04835119470953941
+        },
+        {
+          "token_id": 9,
+          "token_str": "i",
+          "prob": 0.044364579021930695
+        }
+      ]
+    },
+    {
+      "idx": 9,
+      "input_token_ids": [
+        11,
+        9,
+        14,
+        7,
+        0,
+        9,
+        19,
+        0,
+        20,
+        8,
+        5,
+        0,
+        19,
+        20,
+        1,
+        14
+      ],
+      "input_strs": [
+        "k",
+        "i",
+        "n",
+        "g",
+        " ",
+        "i",
+        "s",
+        " ",
+        "t",
+        "h",
+        "e",
+        " ",
+        "s",
+        "t",
+        "a",
+        "n"
+      ],
+      "context_truncated": true,
+      "predicted_token_id": 4,
+      "predicted_token_str": "d",
+      "predicted_prob": 0.8995378613471985,
+      "argmax_token_id": 4,
+      "argmax_token_str": "d",
+      "top_k": [
+        {
+          "token_id": 4,
+          "token_str": "d",
+          "prob": 0.8995378613471985
+        },
+        {
+          "token_id": 12,
+          "token_str": "l",
+          "prob": 0.035608403384685516
+        },
+        {
+          "token_id": 5,
+          "token_str": "e",
+          "prob": 0.010141340084373951
+        },
+        {
+          "token_id": 14,
+          "token_str": "n",
+          "prob": 0.009797859005630016
+        },
+        {
+          "token_id": 7,
+          "token_str": "g",
+          "prob": 0.00741846626624465
+        }
+      ]
+    },
+    {
+      "idx": 10,
+      "input_token_ids": [
+        9,
+        14,
+        7,
+        0,
+        9,
+        19,
+        0,
+        20,
+        8,
+        5,
+        0,
+        19,
+        20,
+        1,
+        14,
+        4
+      ],
+      "input_strs": [
+        "i",
+        "n",
+        "g",
+        " ",
+        "i",
+        "s",
+        " ",
+        "t",
+        "h",
+        "e",
+        " ",
+        "s",
+        "t",
+        "a",
+        "n",
+        "d"
+      ],
+      "context_truncated": true,
+      "predicted_token_id": 0,
+      "predicted_token_str": " ",
+      "predicted_prob": 0.5583354234695435,
+      "argmax_token_id": 0,
+      "argmax_token_str": " ",
+      "top_k": [
+        {
+          "token_id": 0,
+          "token_str": " ",
+          "prob": 0.5583354234695435
+        },
+        {
+          "token_id": 19,
+          "token_str": "s",
+          "prob": 0.1455381065607071
+        },
+        {
+          "token_id": 28,
+          "token_str": ",",
+          "prob": 0.06527930498123169
+        },
+        {
+          "token_id": 33,
+          "token_str": "\n",
+          "prob": 0.056162603199481964
+        },
+        {
+          "token_id": 5,
+          "token_str": "e",
+          "prob": 0.04700692743062973
+        }
+      ]
+    },
+    {
+      "idx": 11,
+      "input_token_ids": [
+        14,
+        7,
+        0,
+        9,
+        19,
+        0,
+        20,
+        8,
+        5,
+        0,
+        19,
+        20,
+        1,
+        14,
+        4,
+        0
+      ],
+      "input_strs": [
+        "n",
+        "g",
+        " ",
+        "i",
+        "s",
+        " ",
+        "t",
+        "h",
+        "e",
+        " ",
+        "s",
+        "t",
+        "a",
+        "n",
+        "d",
+        " "
+      ],
+      "context_truncated": true,
+      "predicted_token_id": 20,
+      "predicted_token_str": "t",
+      "predicted_prob": 0.13659967482089996,
+      "argmax_token_id": 20,
+      "argmax_token_str": "t",
+      "top_k": [
+        {
+          "token_id": 20,
+          "token_str": "t",
+          "prob": 0.13659967482089996
+        },
+        {
+          "token_id": 19,
+          "token_str": "s",
+          "prob": 0.08306847512722015
+        },
+        {
+          "token_id": 23,
+          "token_str": "w",
+          "prob": 0.07404230535030365
+        },
+        {
+          "token_id": 9,
+          "token_str": "i",
+          "prob": 0.0706072747707367
+        },
+        {
+          "token_id": 8,
+          "token_str": "h",
+          "prob": 0.0685756653547287
+        }
+      ]
+    },
+    {
+      "idx": 12,
+      "input_token_ids": [
+        7,
+        0,
+        9,
+        19,
+        0,
+        20,
+        8,
+        5,
+        0,
+        19,
+        20,
+        1,
+        14,
+        4,
+        0,
+        20
+      ],
+      "input_strs": [
+        "g",
+        " ",
+        "i",
+        "s",
+        " ",
+        "t",
+        "h",
+        "e",
+        " ",
+        "s",
+        "t",
+        "a",
+        "n",
+        "d",
+        " ",
+        "t"
+      ],
+      "context_truncated": true,
+      "predicted_token_id": 8,
+      "predicted_token_str": "h",
+      "predicted_prob": 0.6167849898338318,
+      "argmax_token_id": 8,
+      "argmax_token_str": "h",
+      "top_k": [
+        {
+          "token_id": 8,
+          "token_str": "h",
+          "prob": 0.6167849898338318
+        },
+        {
+          "token_id": 15,
+          "token_str": "o",
+          "prob": 0.24427586793899536
+        },
+        {
+          "token_id": 18,
+          "token_str": "r",
+          "prob": 0.04452688619494438
+        },
+        {
+          "token_id": 9,
+          "token_str": "i",
+          "prob": 0.031509436666965485
+        },
+        {
+          "token_id": 1,
+          "token_str": "a",
+          "prob": 0.023098010569810867
+        }
+      ]
+    },
+    {
+      "idx": 13,
+      "input_token_ids": [
+        0,
+        9,
+        19,
+        0,
+        20,
+        8,
+        5,
+        0,
+        19,
+        20,
+        1,
+        14,
+        4,
+        0,
+        20,
+        8
+      ],
+      "input_strs": [
+        " ",
+        "i",
+        "s",
+        " ",
+        "t",
+        "h",
+        "e",
+        " ",
+        "s",
+        "t",
+        "a",
+        "n",
+        "d",
+        " ",
+        "t",
+        "h"
+      ],
+      "context_truncated": true,
+      "predicted_token_id": 5,
+      "predicted_token_str": "e",
+      "predicted_prob": 0.4672551453113556,
+      "argmax_token_id": 5,
+      "argmax_token_str": "e",
+      "top_k": [
+        {
+          "token_id": 5,
+          "token_str": "e",
+          "prob": 0.4672551453113556
+        },
+        {
+          "token_id": 1,
+          "token_str": "a",
+          "prob": 0.22437049448490143
+        },
+        {
+          "token_id": 9,
+          "token_str": "i",
+          "prob": 0.12051880359649658
+        },
+        {
+          "token_id": 15,
+          "token_str": "o",
+          "prob": 0.09627969563007355
+        },
+        {
+          "token_id": 25,
+          "token_str": "y",
+          "prob": 0.04100044444203377
+        }
+      ]
+    },
+    {
+      "idx": 14,
+      "input_token_ids": [
+        9,
+        19,
+        0,
+        20,
+        8,
+        5,
+        0,
+        19,
+        20,
+        1,
+        14,
+        4,
+        0,
+        20,
+        8,
+        5
+      ],
+      "input_strs": [
+        "i",
+        "s",
+        " ",
+        "t",
+        "h",
+        "e",
+        " ",
+        "s",
+        "t",
+        "a",
+        "n",
+        "d",
+        " ",
+        "t",
+        "h",
+        "e"
+      ],
+      "context_truncated": true,
+      "predicted_token_id": 0,
+      "predicted_token_str": " ",
+      "predicted_prob": 0.5244436860084534,
+      "argmax_token_id": 0,
+      "argmax_token_str": " ",
+      "top_k": [
+        {
+          "token_id": 0,
+          "token_str": " ",
+          "prob": 0.5244436860084534
+        },
+        {
+          "token_id": 25,
+          "token_str": "y",
+          "prob": 0.08771009743213654
+        },
+        {
+          "token_id": 18,
+          "token_str": "r",
+          "prob": 0.08520674705505371
+        },
+        {
+          "token_id": 9,
+          "token_str": "i",
+          "prob": 0.07913976907730103
+        },
+        {
+          "token_id": 14,
+          "token_str": "n",
+          "prob": 0.07181093841791153
+        }
+      ]
+    },
+    {
+      "idx": 15,
+      "input_token_ids": [
+        19,
+        0,
+        20,
+        8,
+        5,
+        0,
+        19,
+        20,
+        1,
+        14,
+        4,
+        0,
+        20,
+        8,
+        5,
+        0
+      ],
+      "input_strs": [
+        "s",
+        " ",
+        "t",
+        "h",
+        "e",
+        " ",
+        "s",
+        "t",
+        "a",
+        "n",
+        "d",
+        " ",
+        "t",
+        "h",
+        "e",
+        " "
+      ],
+      "context_truncated": true,
+      "predicted_token_id": 19,
+      "predicted_token_str": "s",
+      "predicted_prob": 0.10516807436943054,
+      "argmax_token_id": 19,
+      "argmax_token_str": "s",
+      "top_k": [
+        {
+          "token_id": 19,
+          "token_str": "s",
+          "prob": 0.10516807436943054
+        },
+        {
+          "token_id": 3,
+          "token_str": "c",
+          "prob": 0.08652102202177048
+        },
+        {
+          "token_id": 23,
+          "token_str": "w",
+          "prob": 0.06877651810646057
+        },
+        {
+          "token_id": 4,
+          "token_str": "d",
+          "prob": 0.06817684322595596
+        },
+        {
+          "token_id": 8,
+          "token_str": "h",
+          "prob": 0.06076899543404579
+        }
+      ]
+    },
+    {
+      "idx": 16,
+      "input_token_ids": [
+        0,
+        20,
+        8,
+        5,
+        0,
+        19,
+        20,
+        1,
+        14,
+        4,
+        0,
+        20,
+        8,
+        5,
+        0,
+        19
+      ],
+      "input_strs": [
+        " ",
+        "t",
+        "h",
+        "e",
+        " ",
+        "s",
+        "t",
+        "a",
+        "n",
+        "d",
+        " ",
+        "t",
+        "h",
+        "e",
+        " ",
+        "s"
+      ],
+      "context_truncated": true,
+      "predicted_token_id": 20,
+      "predicted_token_str": "t",
+      "predicted_prob": 0.1998780071735382,
+      "argmax_token_id": 20,
+      "argmax_token_str": "t",
+      "top_k": [
+        {
+          "token_id": 20,
+          "token_str": "t",
+          "prob": 0.1998780071735382
+        },
+        {
+          "token_id": 8,
+          "token_str": "h",
+          "prob": 0.1240796446800232
+        },
+        {
+          "token_id": 15,
+          "token_str": "o",
+          "prob": 0.12388919293880463
+        },
+        {
+          "token_id": 5,
+          "token_str": "e",
+          "prob": 0.09876354038715363
+        },
+        {
+          "token_id": 1,
+          "token_str": "a",
+          "prob": 0.0917549580335617
+        }
+      ]
+    },
+    {
+      "idx": 17,
+      "input_token_ids": [
+        20,
+        8,
+        5,
+        0,
+        19,
+        20,
+        1,
+        14,
+        4,
+        0,
+        20,
+        8,
+        5,
+        0,
+        19,
+        20
+      ],
+      "input_strs": [
+        "t",
+        "h",
+        "e",
+        " ",
+        "s",
+        "t",
+        "a",
+        "n",
+        "d",
+        " ",
+        "t",
+        "h",
+        "e",
+        " ",
+        "s",
+        "t"
+      ],
+      "context_truncated": true,
+      "predicted_token_id": 1,
+      "predicted_token_str": "a",
+      "predicted_prob": 0.3288367986679077,
+      "argmax_token_id": 1,
+      "argmax_token_str": "a",
+      "top_k": [
+        {
+          "token_id": 1,
+          "token_str": "a",
+          "prob": 0.3288367986679077
+        },
+        {
+          "token_id": 18,
+          "token_str": "r",
+          "prob": 0.2568477988243103
+        },
+        {
+          "token_id": 15,
+          "token_str": "o",
+          "prob": 0.2106776386499405
+        },
+        {
+          "token_id": 9,
+          "token_str": "i",
+          "prob": 0.0960555225610733
+        },
+        {
+          "token_id": 5,
+          "token_str": "e",
+          "prob": 0.07817865163087845
+        }
+      ]
+    },
+    {
+      "idx": 18,
+      "input_token_ids": [
+        8,
+        5,
+        0,
+        19,
+        20,
+        1,
+        14,
+        4,
+        0,
+        20,
+        8,
+        5,
+        0,
+        19,
+        20,
+        1
+      ],
+      "input_strs": [
+        "h",
+        "e",
+        " ",
+        "s",
+        "t",
+        "a",
+        "n",
+        "d",
+        " ",
+        "t",
+        "h",
+        "e",
+        " ",
+        "s",
+        "t",
+        "a"
+      ],
+      "context_truncated": true,
+      "predicted_token_id": 14,
+      "predicted_token_str": "n",
+      "predicted_prob": 0.3523547351360321,
+      "argmax_token_id": 14,
+      "argmax_token_str": "n",
+      "top_k": [
+        {
+          "token_id": 14,
+          "token_str": "n",
+          "prob": 0.3523547351360321
+        },
+        {
+          "token_id": 25,
+          "token_str": "y",
+          "prob": 0.25393226742744446
+        },
+        {
+          "token_id": 20,
+          "token_str": "t",
+          "prob": 0.1557401716709137
+        },
+        {
+          "token_id": 18,
+          "token_str": "r",
+          "prob": 0.04786490648984909
+        },
+        {
+          "token_id": 9,
+          "token_str": "i",
+          "prob": 0.04377938434481621
+        }
+      ]
+    },
+    {
+      "idx": 19,
+      "input_token_ids": [
+        5,
+        0,
+        19,
+        20,
+        1,
+        14,
+        4,
+        0,
+        20,
+        8,
+        5,
+        0,
+        19,
+        20,
+        1,
+        14
+      ],
+      "input_strs": [
+        "e",
+        " ",
+        "s",
+        "t",
+        "a",
+        "n",
+        "d",
+        " ",
+        "t",
+        "h",
+        "e",
+        " ",
+        "s",
+        "t",
+        "a",
+        "n"
+      ],
+      "context_truncated": true,
+      "predicted_token_id": 4,
+      "predicted_token_str": "d",
+      "predicted_prob": 0.9002455472946167,
+      "argmax_token_id": 4,
+      "argmax_token_str": "d",
+      "top_k": [
+        {
+          "token_id": 4,
+          "token_str": "d",
+          "prob": 0.9002455472946167
+        },
+        {
+          "token_id": 12,
+          "token_str": "l",
+          "prob": 0.03422871232032776
+        },
+        {
+          "token_id": 5,
+          "token_str": "e",
+          "prob": 0.0103914150968194
+        },
+        {
+          "token_id": 14,
+          "token_str": "n",
+          "prob": 0.010104641318321228
+        },
+        {
+          "token_id": 7,
+          "token_str": "g",
+          "prob": 0.007566515356302261
+        }
+      ]
+    }
+  ]
+}

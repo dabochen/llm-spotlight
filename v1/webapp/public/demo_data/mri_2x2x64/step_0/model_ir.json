@@ -1,0 +1,3570 @@
+{
+  "model": {
+    "name": "mri_2x2x64",
+    "display_name": "2L \u00b7 2H \u00b7 64d",
+    "type": "decoder-only-transformer",
+    "tokenizer": "char",
+    "n_layer": 2,
+    "n_head": 2,
+    "n_embd": 64,
+    "head_dim": 32,
+    "block_size": 16,
+    "vocab_size": 34,
+    "weights_source": "trained (val_loss=1.7541, step=5000)"
+  },
+  "input": {
+    "prompt": "the king is",
+    "tokens": [
+      20,
+      8,
+      5,
+      0,
+      11,
+      9,
+      14,
+      7,
+      0,
+      9,
+      19
+    ],
+    "token_strs": [
+      "t",
+      "h",
+      "e",
+      " ",
+      "k",
+      "i",
+      "n",
+      "g",
+      " ",
+      "i",
+      "s"
+    ]
+  },
+  "prediction": {
+    "next_token_id": 0,
+    "next_token_str": " ",
+    "top_k": [
+      {
+        "token_id": 0,
+        "token_str": " ",
+        "prob": 0.8862229585647583
+      },
+      {
+        "token_id": 28,
+        "token_str": ",",
+        "prob": 0.02261499874293804
+      },
+      {
+        "token_id": 33,
+        "token_str": "\n",
+        "prob": 0.02095349319279194
+      },
+      {
+        "token_id": 1,
+        "token_str": "a",
+        "prob": 0.01696331985294819
+      },
+      {
+        "token_id": 19,
+        "token_str": "s",
+        "prob": 0.016028564423322678
+      }
+    ]
+  },
+  "vocab": [
+    " ",
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "h",
+    "i",
+    "j",
+    "k",
+    "l",
+    "m",
+    "n",
+    "o",
+    "p",
+    "q",
+    "r",
+    "s",
+    "t",
+    "u",
+    "v",
+    "w",
+    "x",
+    "y",
+    "z",
+    ".",
+    ",",
+    "!",
+    "?",
+    "'",
+    "-",
+    "\n"
+  ],
+  "nodes": [
+    {
+      "id": "wte",
+      "type": "weight",
+      "label": "Token Embedding Table",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        34,
+        64
+      ],
+      "axes": [
+        {
+          "name": "vocab_idx",
+          "size": 34
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "../weights/wte.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "wpe",
+      "type": "weight",
+      "label": "Position Embedding Table",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        16,
+        64
+      ],
+      "axes": [
+        {
+          "name": "pos_idx",
+          "size": 16
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "../weights/wpe.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "token_embedding",
+      "type": "embedding_lookup",
+      "label": "Token Embedding",
+      "inputs": [
+        "wte",
+        "token_ids"
+      ],
+      "formula_template": "tok_emb[t, j] = wte[token_ids[t], j]",
+      "shape": [
+        11,
+        64
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "tensors/token_embedding.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "position_embedding",
+      "type": "embedding_lookup",
+      "label": "Position Embedding",
+      "inputs": [
+        "wpe",
+        "pos_ids"
+      ],
+      "formula_template": "pos_emb[t, j] = wpe[t, j]",
+      "shape": [
+        11,
+        64
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "tensors/position_embedding.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "x_embedded",
+      "type": "add",
+      "label": "Add Embeddings",
+      "inputs": [
+        "token_embedding",
+        "position_embedding"
+      ],
+      "formula_template": "x[t, j] = tok_emb[t, j] + pos_emb[t, j]",
+      "shape": [
+        11,
+        64
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "tensors/x_embedded.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.ln1.gamma",
+      "type": "weight",
+      "label": "Block 0 \u00b7 LN1 \u03b3",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        1,
+        64
+      ],
+      "axes": [
+        {
+          "name": "_",
+          "size": 1
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "../weights/block_0.ln1.gamma.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.ln1.beta",
+      "type": "weight",
+      "label": "Block 0 \u00b7 LN1 \u03b2",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        1,
+        64
+      ],
+      "axes": [
+        {
+          "name": "_",
+          "size": 1
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "../weights/block_0.ln1.beta.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.ln1",
+      "type": "layernorm",
+      "label": "Block 0 \u00b7 LayerNorm 1",
+      "inputs": [
+        "x_embedded",
+        "block_0.ln1.gamma",
+        "block_0.ln1.beta"
+      ],
+      "formula_template": "y[t, j] = gamma[j] * (x[t, j] - mean_t) / sqrt(var_t + eps) + beta[j]",
+      "shape": [
+        11,
+        64
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "tensors/block_0.ln1.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.h0.Wq",
+      "type": "weight",
+      "label": "Block 0 \u00b7 Head 0 \u00b7 Wq",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        64,
+        32
+      ],
+      "axes": [
+        {
+          "name": "channel",
+          "size": 64
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "../weights/block_0.attn.h0.Wq.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.h0.Wk",
+      "type": "weight",
+      "label": "Block 0 \u00b7 Head 0 \u00b7 Wk",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        64,
+        32
+      ],
+      "axes": [
+        {
+          "name": "channel",
+          "size": 64
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "../weights/block_0.attn.h0.Wk.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.h0.Wv",
+      "type": "weight",
+      "label": "Block 0 \u00b7 Head 0 \u00b7 Wv",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        64,
+        32
+      ],
+      "axes": [
+        {
+          "name": "channel",
+          "size": 64
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "../weights/block_0.attn.h0.Wv.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.h0.q",
+      "type": "matmul",
+      "label": "Block 0 \u00b7 Head 0 \u00b7 Q",
+      "inputs": [
+        "block_0.ln1",
+        "block_0.attn.h0.Wq"
+      ],
+      "formula_template": "Q[t, j] = sum_k X[t, k] * Wq_h0[k, j]",
+      "shape": [
+        11,
+        32
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "tensors/block_0.attn.h0.q.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.h0.k",
+      "type": "matmul",
+      "label": "Block 0 \u00b7 Head 0 \u00b7 K",
+      "inputs": [
+        "block_0.ln1",
+        "block_0.attn.h0.Wk"
+      ],
+      "formula_template": "K[t, j] = sum_k X[t, k] * Wk_h0[k, j]",
+      "shape": [
+        11,
+        32
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "tensors/block_0.attn.h0.k.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.h0.v",
+      "type": "matmul",
+      "label": "Block 0 \u00b7 Head 0 \u00b7 V",
+      "inputs": [
+        "block_0.ln1",
+        "block_0.attn.h0.Wv"
+      ],
+      "formula_template": "V[t, j] = sum_k X[t, k] * Wv_h0[k, j]",
+      "shape": [
+        11,
+        32
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "tensors/block_0.attn.h0.v.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.h0.scores",
+      "type": "attention_score",
+      "label": "Block 0 \u00b7 Head 0 \u00b7 Scores",
+      "inputs": [
+        "block_0.attn.h0.q",
+        "block_0.attn.h0.k"
+      ],
+      "formula_template": "S[i, j] = (sum_k Q[i, k] * K[j, k]) / sqrt(32)",
+      "shape": [
+        11,
+        11
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        }
+      ],
+      "data_ref": "tensors/block_0.attn.h0.scores.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.h0.scores_masked",
+      "type": "causal_mask",
+      "label": "Block 0 \u00b7 Head 0 \u00b7 Scores (masked)",
+      "inputs": [
+        "block_0.attn.h0.scores"
+      ],
+      "formula_template": "S'[i, j] = S[i, j] if j <= i else -inf",
+      "shape": [
+        11,
+        11
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        }
+      ],
+      "data_ref": "tensors/block_0.attn.h0.scores_masked.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.h0.probs",
+      "type": "softmax",
+      "label": "Block 0 \u00b7 Head 0 \u00b7 Attention",
+      "inputs": [
+        "block_0.attn.h0.scores_masked"
+      ],
+      "formula_template": "P[i, j] = exp(S'[i, j]) / sum_k exp(S'[i, k])",
+      "shape": [
+        11,
+        11
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        }
+      ],
+      "data_ref": "tensors/block_0.attn.h0.probs.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.h0.output",
+      "type": "matmul",
+      "label": "Block 0 \u00b7 Head 0 \u00b7 Output",
+      "inputs": [
+        "block_0.attn.h0.probs",
+        "block_0.attn.h0.v"
+      ],
+      "formula_template": "O[i, j] = sum_k P[i, k] * V[k, j]",
+      "shape": [
+        11,
+        32
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "tensors/block_0.attn.h0.output.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.h1.Wq",
+      "type": "weight",
+      "label": "Block 0 \u00b7 Head 1 \u00b7 Wq",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        64,
+        32
+      ],
+      "axes": [
+        {
+          "name": "channel",
+          "size": 64
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "../weights/block_0.attn.h1.Wq.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.h1.Wk",
+      "type": "weight",
+      "label": "Block 0 \u00b7 Head 1 \u00b7 Wk",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        64,
+        32
+      ],
+      "axes": [
+        {
+          "name": "channel",
+          "size": 64
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "../weights/block_0.attn.h1.Wk.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.h1.Wv",
+      "type": "weight",
+      "label": "Block 0 \u00b7 Head 1 \u00b7 Wv",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        64,
+        32
+      ],
+      "axes": [
+        {
+          "name": "channel",
+          "size": 64
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "../weights/block_0.attn.h1.Wv.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.h1.q",
+      "type": "matmul",
+      "label": "Block 0 \u00b7 Head 1 \u00b7 Q",
+      "inputs": [
+        "block_0.ln1",
+        "block_0.attn.h1.Wq"
+      ],
+      "formula_template": "Q[t, j] = sum_k X[t, k] * Wq_h1[k, j]",
+      "shape": [
+        11,
+        32
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "tensors/block_0.attn.h1.q.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.h1.k",
+      "type": "matmul",
+      "label": "Block 0 \u00b7 Head 1 \u00b7 K",
+      "inputs": [
+        "block_0.ln1",
+        "block_0.attn.h1.Wk"
+      ],
+      "formula_template": "K[t, j] = sum_k X[t, k] * Wk_h1[k, j]",
+      "shape": [
+        11,
+        32
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "tensors/block_0.attn.h1.k.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.h1.v",
+      "type": "matmul",
+      "label": "Block 0 \u00b7 Head 1 \u00b7 V",
+      "inputs": [
+        "block_0.ln1",
+        "block_0.attn.h1.Wv"
+      ],
+      "formula_template": "V[t, j] = sum_k X[t, k] * Wv_h1[k, j]",
+      "shape": [
+        11,
+        32
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "tensors/block_0.attn.h1.v.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.h1.scores",
+      "type": "attention_score",
+      "label": "Block 0 \u00b7 Head 1 \u00b7 Scores",
+      "inputs": [
+        "block_0.attn.h1.q",
+        "block_0.attn.h1.k"
+      ],
+      "formula_template": "S[i, j] = (sum_k Q[i, k] * K[j, k]) / sqrt(32)",
+      "shape": [
+        11,
+        11
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        }
+      ],
+      "data_ref": "tensors/block_0.attn.h1.scores.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.h1.scores_masked",
+      "type": "causal_mask",
+      "label": "Block 0 \u00b7 Head 1 \u00b7 Scores (masked)",
+      "inputs": [
+        "block_0.attn.h1.scores"
+      ],
+      "formula_template": "S'[i, j] = S[i, j] if j <= i else -inf",
+      "shape": [
+        11,
+        11
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        }
+      ],
+      "data_ref": "tensors/block_0.attn.h1.scores_masked.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.h1.probs",
+      "type": "softmax",
+      "label": "Block 0 \u00b7 Head 1 \u00b7 Attention",
+      "inputs": [
+        "block_0.attn.h1.scores_masked"
+      ],
+      "formula_template": "P[i, j] = exp(S'[i, j]) / sum_k exp(S'[i, k])",
+      "shape": [
+        11,
+        11
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        }
+      ],
+      "data_ref": "tensors/block_0.attn.h1.probs.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.h1.output",
+      "type": "matmul",
+      "label": "Block 0 \u00b7 Head 1 \u00b7 Output",
+      "inputs": [
+        "block_0.attn.h1.probs",
+        "block_0.attn.h1.v"
+      ],
+      "formula_template": "O[i, j] = sum_k P[i, k] * V[k, j]",
+      "shape": [
+        11,
+        32
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "tensors/block_0.attn.h1.output.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.concat",
+      "type": "concat",
+      "label": "Block 0 \u00b7 Concat Heads",
+      "inputs": [
+        "block_0.attn.h0.output",
+        "block_0.attn.h1.output"
+      ],
+      "formula_template": "C[t, h*hs + j] = O_h[t, j]",
+      "shape": [
+        11,
+        64
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "tensors/block_0.attn.concat.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.Wo",
+      "type": "weight",
+      "label": "Block 0 \u00b7 Wo (output proj)",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        64,
+        64
+      ],
+      "axes": [
+        {
+          "name": "channel",
+          "size": 64
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "../weights/block_0.attn.Wo.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.attn.proj",
+      "type": "matmul",
+      "label": "Block 0 \u00b7 Output Projection",
+      "inputs": [
+        "block_0.attn.concat",
+        "block_0.attn.Wo"
+      ],
+      "formula_template": "Y[t, j] = sum_k C[t, k] * Wo[k, j]",
+      "shape": [
+        11,
+        64
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "tensors/block_0.attn.proj.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.resid1",
+      "type": "add",
+      "label": "Block 0 \u00b7 Residual 1",
+      "inputs": [
+        "x_embedded",
+        "block_0.attn.proj"
+      ],
+      "formula_template": "y[t, j] = x[t, j] + attn_out[t, j]",
+      "shape": [
+        11,
+        64
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "tensors/block_0.resid1.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.ln2.gamma",
+      "type": "weight",
+      "label": "Block 0 \u00b7 LN2 \u03b3",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        1,
+        64
+      ],
+      "axes": [
+        {
+          "name": "_",
+          "size": 1
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "../weights/block_0.ln2.gamma.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.ln2.beta",
+      "type": "weight",
+      "label": "Block 0 \u00b7 LN2 \u03b2",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        1,
+        64
+      ],
+      "axes": [
+        {
+          "name": "_",
+          "size": 1
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "../weights/block_0.ln2.beta.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.ln2",
+      "type": "layernorm",
+      "label": "Block 0 \u00b7 LayerNorm 2",
+      "inputs": [
+        "block_0.resid1",
+        "block_0.ln2.gamma",
+        "block_0.ln2.beta"
+      ],
+      "formula_template": "y[t, j] = gamma[j] * (x[t, j] - mean_t) / sqrt(var_t + eps) + beta[j]",
+      "shape": [
+        11,
+        64
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "tensors/block_0.ln2.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.mlp.Wfc",
+      "type": "weight",
+      "label": "Block 0 \u00b7 Wfc (MLP up)",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        64,
+        256
+      ],
+      "axes": [
+        {
+          "name": "channel",
+          "size": 64
+        },
+        {
+          "name": "channel",
+          "size": 256
+        }
+      ],
+      "data_ref": "../weights/block_0.mlp.Wfc.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.mlp.fc",
+      "type": "matmul",
+      "label": "Block 0 \u00b7 MLP fc (4x)",
+      "inputs": [
+        "block_0.ln2",
+        "block_0.mlp.Wfc"
+      ],
+      "formula_template": "h[t, j] = sum_k X[t, k] * Wfc[k, j]",
+      "shape": [
+        11,
+        256
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 256
+        }
+      ],
+      "data_ref": "tensors/block_0.mlp.fc.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.mlp.gelu",
+      "type": "gelu",
+      "label": "Block 0 \u00b7 GELU",
+      "inputs": [
+        "block_0.mlp.fc"
+      ],
+      "formula_template": "y[t, j] = GELU(h[t, j])",
+      "shape": [
+        11,
+        256
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 256
+        }
+      ],
+      "data_ref": "tensors/block_0.mlp.gelu.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.mlp.Wproj",
+      "type": "weight",
+      "label": "Block 0 \u00b7 Wproj (MLP down)",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        256,
+        64
+      ],
+      "axes": [
+        {
+          "name": "channel",
+          "size": 256
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "../weights/block_0.mlp.Wproj.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.mlp.proj",
+      "type": "matmul",
+      "label": "Block 0 \u00b7 MLP proj",
+      "inputs": [
+        "block_0.mlp.gelu",
+        "block_0.mlp.Wproj"
+      ],
+      "formula_template": "y[t, j] = sum_k h[t, k] * Wproj[k, j]",
+      "shape": [
+        11,
+        64
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "tensors/block_0.mlp.proj.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_0.resid2",
+      "type": "add",
+      "label": "Block 0 \u00b7 Residual 2",
+      "inputs": [
+        "block_0.resid1",
+        "block_0.mlp.proj"
+      ],
+      "formula_template": "y[t, j] = x[t, j] + mlp_out[t, j]",
+      "shape": [
+        11,
+        64
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "tensors/block_0.resid2.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.ln1.gamma",
+      "type": "weight",
+      "label": "Block 1 \u00b7 LN1 \u03b3",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        1,
+        64
+      ],
+      "axes": [
+        {
+          "name": "_",
+          "size": 1
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "../weights/block_1.ln1.gamma.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.ln1.beta",
+      "type": "weight",
+      "label": "Block 1 \u00b7 LN1 \u03b2",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        1,
+        64
+      ],
+      "axes": [
+        {
+          "name": "_",
+          "size": 1
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "../weights/block_1.ln1.beta.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.ln1",
+      "type": "layernorm",
+      "label": "Block 1 \u00b7 LayerNorm 1",
+      "inputs": [
+        "block_0.resid2",
+        "block_1.ln1.gamma",
+        "block_1.ln1.beta"
+      ],
+      "formula_template": "y[t, j] = gamma[j] * (x[t, j] - mean_t) / sqrt(var_t + eps) + beta[j]",
+      "shape": [
+        11,
+        64
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "tensors/block_1.ln1.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.h0.Wq",
+      "type": "weight",
+      "label": "Block 1 \u00b7 Head 0 \u00b7 Wq",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        64,
+        32
+      ],
+      "axes": [
+        {
+          "name": "channel",
+          "size": 64
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "../weights/block_1.attn.h0.Wq.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.h0.Wk",
+      "type": "weight",
+      "label": "Block 1 \u00b7 Head 0 \u00b7 Wk",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        64,
+        32
+      ],
+      "axes": [
+        {
+          "name": "channel",
+          "size": 64
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "../weights/block_1.attn.h0.Wk.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.h0.Wv",
+      "type": "weight",
+      "label": "Block 1 \u00b7 Head 0 \u00b7 Wv",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        64,
+        32
+      ],
+      "axes": [
+        {
+          "name": "channel",
+          "size": 64
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "../weights/block_1.attn.h0.Wv.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.h0.q",
+      "type": "matmul",
+      "label": "Block 1 \u00b7 Head 0 \u00b7 Q",
+      "inputs": [
+        "block_1.ln1",
+        "block_1.attn.h0.Wq"
+      ],
+      "formula_template": "Q[t, j] = sum_k X[t, k] * Wq_h0[k, j]",
+      "shape": [
+        11,
+        32
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "tensors/block_1.attn.h0.q.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.h0.k",
+      "type": "matmul",
+      "label": "Block 1 \u00b7 Head 0 \u00b7 K",
+      "inputs": [
+        "block_1.ln1",
+        "block_1.attn.h0.Wk"
+      ],
+      "formula_template": "K[t, j] = sum_k X[t, k] * Wk_h0[k, j]",
+      "shape": [
+        11,
+        32
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "tensors/block_1.attn.h0.k.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.h0.v",
+      "type": "matmul",
+      "label": "Block 1 \u00b7 Head 0 \u00b7 V",
+      "inputs": [
+        "block_1.ln1",
+        "block_1.attn.h0.Wv"
+      ],
+      "formula_template": "V[t, j] = sum_k X[t, k] * Wv_h0[k, j]",
+      "shape": [
+        11,
+        32
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "tensors/block_1.attn.h0.v.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.h0.scores",
+      "type": "attention_score",
+      "label": "Block 1 \u00b7 Head 0 \u00b7 Scores",
+      "inputs": [
+        "block_1.attn.h0.q",
+        "block_1.attn.h0.k"
+      ],
+      "formula_template": "S[i, j] = (sum_k Q[i, k] * K[j, k]) / sqrt(32)",
+      "shape": [
+        11,
+        11
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        }
+      ],
+      "data_ref": "tensors/block_1.attn.h0.scores.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.h0.scores_masked",
+      "type": "causal_mask",
+      "label": "Block 1 \u00b7 Head 0 \u00b7 Scores (masked)",
+      "inputs": [
+        "block_1.attn.h0.scores"
+      ],
+      "formula_template": "S'[i, j] = S[i, j] if j <= i else -inf",
+      "shape": [
+        11,
+        11
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        }
+      ],
+      "data_ref": "tensors/block_1.attn.h0.scores_masked.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.h0.probs",
+      "type": "softmax",
+      "label": "Block 1 \u00b7 Head 0 \u00b7 Attention",
+      "inputs": [
+        "block_1.attn.h0.scores_masked"
+      ],
+      "formula_template": "P[i, j] = exp(S'[i, j]) / sum_k exp(S'[i, k])",
+      "shape": [
+        11,
+        11
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        }
+      ],
+      "data_ref": "tensors/block_1.attn.h0.probs.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.h0.output",
+      "type": "matmul",
+      "label": "Block 1 \u00b7 Head 0 \u00b7 Output",
+      "inputs": [
+        "block_1.attn.h0.probs",
+        "block_1.attn.h0.v"
+      ],
+      "formula_template": "O[i, j] = sum_k P[i, k] * V[k, j]",
+      "shape": [
+        11,
+        32
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "tensors/block_1.attn.h0.output.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.h1.Wq",
+      "type": "weight",
+      "label": "Block 1 \u00b7 Head 1 \u00b7 Wq",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        64,
+        32
+      ],
+      "axes": [
+        {
+          "name": "channel",
+          "size": 64
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "../weights/block_1.attn.h1.Wq.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.h1.Wk",
+      "type": "weight",
+      "label": "Block 1 \u00b7 Head 1 \u00b7 Wk",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        64,
+        32
+      ],
+      "axes": [
+        {
+          "name": "channel",
+          "size": 64
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "../weights/block_1.attn.h1.Wk.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.h1.Wv",
+      "type": "weight",
+      "label": "Block 1 \u00b7 Head 1 \u00b7 Wv",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        64,
+        32
+      ],
+      "axes": [
+        {
+          "name": "channel",
+          "size": 64
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "../weights/block_1.attn.h1.Wv.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.h1.q",
+      "type": "matmul",
+      "label": "Block 1 \u00b7 Head 1 \u00b7 Q",
+      "inputs": [
+        "block_1.ln1",
+        "block_1.attn.h1.Wq"
+      ],
+      "formula_template": "Q[t, j] = sum_k X[t, k] * Wq_h1[k, j]",
+      "shape": [
+        11,
+        32
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "tensors/block_1.attn.h1.q.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.h1.k",
+      "type": "matmul",
+      "label": "Block 1 \u00b7 Head 1 \u00b7 K",
+      "inputs": [
+        "block_1.ln1",
+        "block_1.attn.h1.Wk"
+      ],
+      "formula_template": "K[t, j] = sum_k X[t, k] * Wk_h1[k, j]",
+      "shape": [
+        11,
+        32
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "tensors/block_1.attn.h1.k.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.h1.v",
+      "type": "matmul",
+      "label": "Block 1 \u00b7 Head 1 \u00b7 V",
+      "inputs": [
+        "block_1.ln1",
+        "block_1.attn.h1.Wv"
+      ],
+      "formula_template": "V[t, j] = sum_k X[t, k] * Wv_h1[k, j]",
+      "shape": [
+        11,
+        32
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "tensors/block_1.attn.h1.v.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.h1.scores",
+      "type": "attention_score",
+      "label": "Block 1 \u00b7 Head 1 \u00b7 Scores",
+      "inputs": [
+        "block_1.attn.h1.q",
+        "block_1.attn.h1.k"
+      ],
+      "formula_template": "S[i, j] = (sum_k Q[i, k] * K[j, k]) / sqrt(32)",
+      "shape": [
+        11,
+        11
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        }
+      ],
+      "data_ref": "tensors/block_1.attn.h1.scores.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.h1.scores_masked",
+      "type": "causal_mask",
+      "label": "Block 1 \u00b7 Head 1 \u00b7 Scores (masked)",
+      "inputs": [
+        "block_1.attn.h1.scores"
+      ],
+      "formula_template": "S'[i, j] = S[i, j] if j <= i else -inf",
+      "shape": [
+        11,
+        11
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        }
+      ],
+      "data_ref": "tensors/block_1.attn.h1.scores_masked.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.h1.probs",
+      "type": "softmax",
+      "label": "Block 1 \u00b7 Head 1 \u00b7 Attention",
+      "inputs": [
+        "block_1.attn.h1.scores_masked"
+      ],
+      "formula_template": "P[i, j] = exp(S'[i, j]) / sum_k exp(S'[i, k])",
+      "shape": [
+        11,
+        11
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        }
+      ],
+      "data_ref": "tensors/block_1.attn.h1.probs.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.h1.output",
+      "type": "matmul",
+      "label": "Block 1 \u00b7 Head 1 \u00b7 Output",
+      "inputs": [
+        "block_1.attn.h1.probs",
+        "block_1.attn.h1.v"
+      ],
+      "formula_template": "O[i, j] = sum_k P[i, k] * V[k, j]",
+      "shape": [
+        11,
+        32
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 32
+        }
+      ],
+      "data_ref": "tensors/block_1.attn.h1.output.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.concat",
+      "type": "concat",
+      "label": "Block 1 \u00b7 Concat Heads",
+      "inputs": [
+        "block_1.attn.h0.output",
+        "block_1.attn.h1.output"
+      ],
+      "formula_template": "C[t, h*hs + j] = O_h[t, j]",
+      "shape": [
+        11,
+        64
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "tensors/block_1.attn.concat.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.Wo",
+      "type": "weight",
+      "label": "Block 1 \u00b7 Wo (output proj)",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        64,
+        64
+      ],
+      "axes": [
+        {
+          "name": "channel",
+          "size": 64
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "../weights/block_1.attn.Wo.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.attn.proj",
+      "type": "matmul",
+      "label": "Block 1 \u00b7 Output Projection",
+      "inputs": [
+        "block_1.attn.concat",
+        "block_1.attn.Wo"
+      ],
+      "formula_template": "Y[t, j] = sum_k C[t, k] * Wo[k, j]",
+      "shape": [
+        11,
+        64
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "tensors/block_1.attn.proj.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.resid1",
+      "type": "add",
+      "label": "Block 1 \u00b7 Residual 1",
+      "inputs": [
+        "block_0.resid2",
+        "block_1.attn.proj"
+      ],
+      "formula_template": "y[t, j] = x[t, j] + attn_out[t, j]",
+      "shape": [
+        11,
+        64
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "tensors/block_1.resid1.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.ln2.gamma",
+      "type": "weight",
+      "label": "Block 1 \u00b7 LN2 \u03b3",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        1,
+        64
+      ],
+      "axes": [
+        {
+          "name": "_",
+          "size": 1
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "../weights/block_1.ln2.gamma.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.ln2.beta",
+      "type": "weight",
+      "label": "Block 1 \u00b7 LN2 \u03b2",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        1,
+        64
+      ],
+      "axes": [
+        {
+          "name": "_",
+          "size": 1
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "../weights/block_1.ln2.beta.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.ln2",
+      "type": "layernorm",
+      "label": "Block 1 \u00b7 LayerNorm 2",
+      "inputs": [
+        "block_1.resid1",
+        "block_1.ln2.gamma",
+        "block_1.ln2.beta"
+      ],
+      "formula_template": "y[t, j] = gamma[j] * (x[t, j] - mean_t) / sqrt(var_t + eps) + beta[j]",
+      "shape": [
+        11,
+        64
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "tensors/block_1.ln2.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.mlp.Wfc",
+      "type": "weight",
+      "label": "Block 1 \u00b7 Wfc (MLP up)",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        64,
+        256
+      ],
+      "axes": [
+        {
+          "name": "channel",
+          "size": 64
+        },
+        {
+          "name": "channel",
+          "size": 256
+        }
+      ],
+      "data_ref": "../weights/block_1.mlp.Wfc.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.mlp.fc",
+      "type": "matmul",
+      "label": "Block 1 \u00b7 MLP fc (4x)",
+      "inputs": [
+        "block_1.ln2",
+        "block_1.mlp.Wfc"
+      ],
+      "formula_template": "h[t, j] = sum_k X[t, k] * Wfc[k, j]",
+      "shape": [
+        11,
+        256
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 256
+        }
+      ],
+      "data_ref": "tensors/block_1.mlp.fc.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.mlp.gelu",
+      "type": "gelu",
+      "label": "Block 1 \u00b7 GELU",
+      "inputs": [
+        "block_1.mlp.fc"
+      ],
+      "formula_template": "y[t, j] = GELU(h[t, j])",
+      "shape": [
+        11,
+        256
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 256
+        }
+      ],
+      "data_ref": "tensors/block_1.mlp.gelu.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.mlp.Wproj",
+      "type": "weight",
+      "label": "Block 1 \u00b7 Wproj (MLP down)",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        256,
+        64
+      ],
+      "axes": [
+        {
+          "name": "channel",
+          "size": 256
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "../weights/block_1.mlp.Wproj.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.mlp.proj",
+      "type": "matmul",
+      "label": "Block 1 \u00b7 MLP proj",
+      "inputs": [
+        "block_1.mlp.gelu",
+        "block_1.mlp.Wproj"
+      ],
+      "formula_template": "y[t, j] = sum_k h[t, k] * Wproj[k, j]",
+      "shape": [
+        11,
+        64
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "tensors/block_1.mlp.proj.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "block_1.resid2",
+      "type": "add",
+      "label": "Block 1 \u00b7 Residual 2",
+      "inputs": [
+        "block_1.resid1",
+        "block_1.mlp.proj"
+      ],
+      "formula_template": "y[t, j] = x[t, j] + mlp_out[t, j]",
+      "shape": [
+        11,
+        64
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "tensors/block_1.resid2.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "ln_f.gamma",
+      "type": "weight",
+      "label": "Final LN \u03b3",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        1,
+        64
+      ],
+      "axes": [
+        {
+          "name": "_",
+          "size": 1
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "../weights/ln_f.gamma.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "ln_f.beta",
+      "type": "weight",
+      "label": "Final LN \u03b2",
+      "inputs": [],
+      "formula_template": "(learned parameter)",
+      "shape": [
+        1,
+        64
+      ],
+      "axes": [
+        {
+          "name": "_",
+          "size": 1
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "../weights/ln_f.beta.json",
+      "data_kind": "weight",
+      "skipped": null,
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "ln_f",
+      "type": "layernorm",
+      "label": "Final LayerNorm",
+      "inputs": [
+        "block_1.resid2",
+        "ln_f.gamma",
+        "ln_f.beta"
+      ],
+      "formula_template": "y[t, j] = gamma[j] * (x[t, j] - mean_t) / sqrt(var_t + eps) + beta[j]",
+      "shape": [
+        11,
+        64
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "channel",
+          "size": 64
+        }
+      ],
+      "data_ref": "tensors/ln_f.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    },
+    {
+      "id": "logits",
+      "type": "matmul",
+      "label": "Logits",
+      "inputs": [
+        "ln_f",
+        "wte"
+      ],
+      "formula_template": "logits[t, v] = sum_k x[t, k] * wte[v, k]",
+      "shape": [
+        11,
+        34
+      ],
+      "axes": [
+        {
+          "name": "pos",
+          "labels": [
+            "t",
+            "h",
+            "e",
+            " ",
+            "k",
+            "i",
+            "n",
+            "g",
+            " ",
+            "i",
+            "s"
+          ]
+        },
+        {
+          "name": "vocab",
+          "labels": [
+            " ",
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f",
+            "g",
+            "h",
+            "i",
+            "j",
+            "k",
+            "l",
+            "m",
+            "n",
+            "o",
+            "p",
+            "q",
+            "r",
+            "s",
+            "t",
+            "u",
+            "v",
+            "w",
+            "x",
+            "y",
+            "z",
+            ".",
+            ",",
+            "!",
+            "?",
+            "'",
+            "-",
+            "\n"
+          ]
+        }
+      ],
+      "data_ref": "tensors/logits.json",
+      "data_kind": "activation",
+      "visual": {
+        "default_view": "heatmap"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "wte",
+      "to": "token_embedding"
+    },
+    {
+      "from": "wpe",
+      "to": "position_embedding"
+    },
+    {
+      "from": "token_embedding",
+      "to": "x_embedded"
+    },
+    {
+      "from": "position_embedding",
+      "to": "x_embedded"
+    },
+    {
+      "from": "x_embedded",
+      "to": "block_0.ln1"
+    },
+    {
+      "from": "block_0.ln1.gamma",
+      "to": "block_0.ln1"
+    },
+    {
+      "from": "block_0.ln1.beta",
+      "to": "block_0.ln1"
+    },
+    {
+      "from": "block_0.ln1",
+      "to": "block_0.attn.h0.q"
+    },
+    {
+      "from": "block_0.attn.h0.Wq",
+      "to": "block_0.attn.h0.q"
+    },
+    {
+      "from": "block_0.ln1",
+      "to": "block_0.attn.h0.k"
+    },
+    {
+      "from": "block_0.attn.h0.Wk",
+      "to": "block_0.attn.h0.k"
+    },
+    {
+      "from": "block_0.ln1",
+      "to": "block_0.attn.h0.v"
+    },
+    {
+      "from": "block_0.attn.h0.Wv",
+      "to": "block_0.attn.h0.v"
+    },
+    {
+      "from": "block_0.attn.h0.q",
+      "to": "block_0.attn.h0.scores"
+    },
+    {
+      "from": "block_0.attn.h0.k",
+      "to": "block_0.attn.h0.scores"
+    },
+    {
+      "from": "block_0.attn.h0.scores",
+      "to": "block_0.attn.h0.scores_masked"
+    },
+    {
+      "from": "block_0.attn.h0.scores_masked",
+      "to": "block_0.attn.h0.probs"
+    },
+    {
+      "from": "block_0.attn.h0.probs",
+      "to": "block_0.attn.h0.output"
+    },
+    {
+      "from": "block_0.attn.h0.v",
+      "to": "block_0.attn.h0.output"
+    },
+    {
+      "from": "block_0.ln1",
+      "to": "block_0.attn.h1.q"
+    },
+    {
+      "from": "block_0.attn.h1.Wq",
+      "to": "block_0.attn.h1.q"
+    },
+    {
+      "from": "block_0.ln1",
+      "to": "block_0.attn.h1.k"
+    },
+    {
+      "from": "block_0.attn.h1.Wk",
+      "to": "block_0.attn.h1.k"
+    },
+    {
+      "from": "block_0.ln1",
+      "to": "block_0.attn.h1.v"
+    },
+    {
+      "from": "block_0.attn.h1.Wv",
+      "to": "block_0.attn.h1.v"
+    },
+    {
+      "from": "block_0.attn.h1.q",
+      "to": "block_0.attn.h1.scores"
+    },
+    {
+      "from": "block_0.attn.h1.k",
+      "to": "block_0.attn.h1.scores"
+    },
+    {
+      "from": "block_0.attn.h1.scores",
+      "to": "block_0.attn.h1.scores_masked"
+    },
+    {
+      "from": "block_0.attn.h1.scores_masked",
+      "to": "block_0.attn.h1.probs"
+    },
+    {
+      "from": "block_0.attn.h1.probs",
+      "to": "block_0.attn.h1.output"
+    },
+    {
+      "from": "block_0.attn.h1.v",
+      "to": "block_0.attn.h1.output"
+    },
+    {
+      "from": "block_0.attn.h0.output",
+      "to": "block_0.attn.concat"
+    },
+    {
+      "from": "block_0.attn.h1.output",
+      "to": "block_0.attn.concat"
+    },
+    {
+      "from": "block_0.attn.concat",
+      "to": "block_0.attn.proj"
+    },
+    {
+      "from": "block_0.attn.Wo",
+      "to": "block_0.attn.proj"
+    },
+    {
+      "from": "x_embedded",
+      "to": "block_0.resid1"
+    },
+    {
+      "from": "block_0.attn.proj",
+      "to": "block_0.resid1"
+    },
+    {
+      "from": "block_0.resid1",
+      "to": "block_0.ln2"
+    },
+    {
+      "from": "block_0.ln2.gamma",
+      "to": "block_0.ln2"
+    },
+    {
+      "from": "block_0.ln2.beta",
+      "to": "block_0.ln2"
+    },
+    {
+      "from": "block_0.ln2",
+      "to": "block_0.mlp.fc"
+    },
+    {
+      "from": "block_0.mlp.Wfc",
+      "to": "block_0.mlp.fc"
+    },
+    {
+      "from": "block_0.mlp.fc",
+      "to": "block_0.mlp.gelu"
+    },
+    {
+      "from": "block_0.mlp.gelu",
+      "to": "block_0.mlp.proj"
+    },
+    {
+      "from": "block_0.mlp.Wproj",
+      "to": "block_0.mlp.proj"
+    },
+    {
+      "from": "block_0.resid1",
+      "to": "block_0.resid2"
+    },
+    {
+      "from": "block_0.mlp.proj",
+      "to": "block_0.resid2"
+    },
+    {
+      "from": "block_0.resid2",
+      "to": "block_1.ln1"
+    },
+    {
+      "from": "block_1.ln1.gamma",
+      "to": "block_1.ln1"
+    },
+    {
+      "from": "block_1.ln1.beta",
+      "to": "block_1.ln1"
+    },
+    {
+      "from": "block_1.ln1",
+      "to": "block_1.attn.h0.q"
+    },
+    {
+      "from": "block_1.attn.h0.Wq",
+      "to": "block_1.attn.h0.q"
+    },
+    {
+      "from": "block_1.ln1",
+      "to": "block_1.attn.h0.k"
+    },
+    {
+      "from": "block_1.attn.h0.Wk",
+      "to": "block_1.attn.h0.k"
+    },
+    {
+      "from": "block_1.ln1",
+      "to": "block_1.attn.h0.v"
+    },
+    {
+      "from": "block_1.attn.h0.Wv",
+      "to": "block_1.attn.h0.v"
+    },
+    {
+      "from": "block_1.attn.h0.q",
+      "to": "block_1.attn.h0.scores"
+    },
+    {
+      "from": "block_1.attn.h0.k",
+      "to": "block_1.attn.h0.scores"
+    },
+    {
+      "from": "block_1.attn.h0.scores",
+      "to": "block_1.attn.h0.scores_masked"
+    },
+    {
+      "from": "block_1.attn.h0.scores_masked",
+      "to": "block_1.attn.h0.probs"
+    },
+    {
+      "from": "block_1.attn.h0.probs",
+      "to": "block_1.attn.h0.output"
+    },
+    {
+      "from": "block_1.attn.h0.v",
+      "to": "block_1.attn.h0.output"
+    },
+    {
+      "from": "block_1.ln1",
+      "to": "block_1.attn.h1.q"
+    },
+    {
+      "from": "block_1.attn.h1.Wq",
+      "to": "block_1.attn.h1.q"
+    },
+    {
+      "from": "block_1.ln1",
+      "to": "block_1.attn.h1.k"
+    },
+    {
+      "from": "block_1.attn.h1.Wk",
+      "to": "block_1.attn.h1.k"
+    },
+    {
+      "from": "block_1.ln1",
+      "to": "block_1.attn.h1.v"
+    },
+    {
+      "from": "block_1.attn.h1.Wv",
+      "to": "block_1.attn.h1.v"
+    },
+    {
+      "from": "block_1.attn.h1.q",
+      "to": "block_1.attn.h1.scores"
+    },
+    {
+      "from": "block_1.attn.h1.k",
+      "to": "block_1.attn.h1.scores"
+    },
+    {
+      "from": "block_1.attn.h1.scores",
+      "to": "block_1.attn.h1.scores_masked"
+    },
+    {
+      "from": "block_1.attn.h1.scores_masked",
+      "to": "block_1.attn.h1.probs"
+    },
+    {
+      "from": "block_1.attn.h1.probs",
+      "to": "block_1.attn.h1.output"
+    },
+    {
+      "from": "block_1.attn.h1.v",
+      "to": "block_1.attn.h1.output"
+    },
+    {
+      "from": "block_1.attn.h0.output",
+      "to": "block_1.attn.concat"
+    },
+    {
+      "from": "block_1.attn.h1.output",
+      "to": "block_1.attn.concat"
+    },
+    {
+      "from": "block_1.attn.concat",
+      "to": "block_1.attn.proj"
+    },
+    {
+      "from": "block_1.attn.Wo",
+      "to": "block_1.attn.proj"
+    },
+    {
+      "from": "block_0.resid2",
+      "to": "block_1.resid1"
+    },
+    {
+      "from": "block_1.attn.proj",
+      "to": "block_1.resid1"
+    },
+    {
+      "from": "block_1.resid1",
+      "to": "block_1.ln2"
+    },
+    {
+      "from": "block_1.ln2.gamma",
+      "to": "block_1.ln2"
+    },
+    {
+      "from": "block_1.ln2.beta",
+      "to": "block_1.ln2"
+    },
+    {
+      "from": "block_1.ln2",
+      "to": "block_1.mlp.fc"
+    },
+    {
+      "from": "block_1.mlp.Wfc",
+      "to": "block_1.mlp.fc"
+    },
+    {
+      "from": "block_1.mlp.fc",
+      "to": "block_1.mlp.gelu"
+    },
+    {
+      "from": "block_1.mlp.gelu",
+      "to": "block_1.mlp.proj"
+    },
+    {
+      "from": "block_1.mlp.Wproj",
+      "to": "block_1.mlp.proj"
+    },
+    {
+      "from": "block_1.resid1",
+      "to": "block_1.resid2"
+    },
+    {
+      "from": "block_1.mlp.proj",
+      "to": "block_1.resid2"
+    },
+    {
+      "from": "block_1.resid2",
+      "to": "ln_f"
+    },
+    {
+      "from": "ln_f.gamma",
+      "to": "ln_f"
+    },
+    {
+      "from": "ln_f.beta",
+      "to": "ln_f"
+    },
+    {
+      "from": "ln_f",
+      "to": "logits"
+    },
+    {
+      "from": "wte",
+      "to": "logits"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "gpt2_small",
+  "display_name": "GPT-2 small (124M)",
+  "description": "Real OpenAI GPT-2 small. Loaded from HuggingFace via nanoGPT's from_pretrained. Trace policy limits visualization to first/last block, head 0, to keep tensor sizes manageable.",
+  "tokenizer": "gpt2",
+  "source": "pretrained",
+  "pretrained_id": "gpt2",
+  "n_layer": 12,
+  "n_head": 12,
+  "n_embd": 768,
+  "block_size": 1024,
+  "dropout": 0.0,
+  "bias": true,
+  "max_gen_tokens": 40,
+  "trace": {
+    "blocks": [0, 11],
+    "heads": [0],
+    "max_tensor_cells": 100000
+  }
+}

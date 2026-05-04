@@ -1,0 +1,43 @@
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Claude Code session state
+.claude/
+
+# Internal design docs — historical context, not meant for the public repo.
+/docs/
+
+# Upstream nanoGPT — re-clone with: git clone --depth 1 https://github.com/karpathy/nanoGPT.git v1/nanoGPT
+v1/nanoGPT/
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Training data we download lazily (~1MB)
+v1/exporter/shakespeare.txt
+
+# Webapp build / deps
+v1/webapp/node_modules/
+v1/webapp/dist/
+v1/webapp/tsconfig.tsbuildinfo
+
+# Generated trace data. The small nanoGPT artifacts (~25 MB) are committed so
+# the repo demos out of the box. Big GPT-2 artifacts are excluded — fetched
+# on demand via the in-app "Download model" button (POST /api/fetch_model).
+v1/webapp/public/demo_data/gpt2_small/
+
+# Internal models manifest — regenerated whenever /api/generate or
+# /api/fetch_model writes a new session. Keeping it in-repo would cause
+# spurious diffs every time someone runs the exporter.
+v1/webapp/public/demo_data/_models.json
+
+# GPT-2 ckpt — ~475 MB, exceeds GitHub's 100 MB/file hard limit. Auto-
+# fetched from HuggingFace on first use of the model.
+v1/models/gpt2_small/ckpt.pt

@@ -1,0 +1,11 @@
+{
+  "name": "mri_2x2x64",
+  "display_name": "nanoGPT",
+  "description": "Original tiny model. ~100K params, val loss 1.75.",
+  "n_layer": 2,
+  "n_head": 2,
+  "n_embd": 64,
+  "block_size": 16,
+  "dropout": 0.0,
+  "bias": true
+}
