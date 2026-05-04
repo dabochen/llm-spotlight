@@ -56,6 +56,22 @@ Switchable from the model dropdown in the header:
 - **nanoGPT** — 2 layers, 2 heads, 64 dims, ~100K params, character-level tokenizer (val loss 1.75 on tinyShakespeare). The default. Everything visualizes; live mode is real-time.
 - **GPT-2 small (124M)** — real OpenAI weights via nanoGPT's `from_pretrained`. Trace policy caps stored tensors to first/last block, head 0. Use WebGPU on; expect to scroll between panels (tile sizes follow tensor shapes — `token_ids` is T×1, `wte` is 50,257×768).
 
+### GPT-2 trace policy
+
+By default GPT-2's tree shows **only blocks 0 and 11** (out of 12) and **only head 0** (out of 12) within each kept block. The model still runs all 144 attention heads on every forward pass — you just don't see the intermediates from the middle 10 blocks or the other 11 heads. This keeps the per-session export to ~600 MB instead of tens of GB.
+
+To capture everything, edit `v1/models/gpt2_small/config.json`:
+
+```json
+"trace": {
+  "blocks": null,        // was [0, 11] — null = keep all 12
+  "heads": null,         // was [0]      — null = keep all 12
+  "max_tensor_cells": null
+}
+```
+
+Then re-fetch via the in-app "Download model" button (or `python3 v1/exporter/generate.py --model gpt2_small --prompt "..."`). Expect demo_data to grow ~30–50× and the page to take longer to load.
+
 To bring back models you've removed from the registry: rename `v1/models/<name>/config.json.archived` → `config.json` and restart the server.
 
 ## Project layout
