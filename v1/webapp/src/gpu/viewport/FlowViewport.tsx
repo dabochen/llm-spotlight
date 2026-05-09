@@ -30,6 +30,11 @@ export function FlowViewport() {
   const [viewportW, setViewportW] = useState(0);
   const [, setVer] = useState(0);
 
+  // session.elapsed_seconds is a stable per-generate value we use as the
+  // image cache-buster. Reading it via the store keeps the layout deps
+  // tight so we only re-layout when something actually changed.
+  const imageVersion = useStore((s) => s.session?.elapsed_seconds ?? 0);
+
   // Build the layout once we have model + ir + size.
   const layout: Layout = useMemo(() => {
     if (!ir || !currentModel || viewportW === 0) {
@@ -41,8 +46,9 @@ export function FlowViewport() {
       ir,
       viewportW,
       cellPx,
+      imageVersion,
     });
-  }, [ir, currentModel, currentStep, cellPx, viewportW]);
+  }, [ir, currentModel, currentStep, cellPx, viewportW, imageVersion]);
 
   // Lazy-upload every tile's tensor into the GPU cache. We bump a version
   // counter when an upload completes so the viewport re-renders and picks
@@ -172,6 +178,20 @@ export function FlowViewport() {
         // panel that owns the hovered output. We render the empty slot here
         // so layout doesn't shift.
         return <div className="font-mono text-[10px] text-amber-300">{el.text}</div>;
+      case "image":
+        // VAE-decoded RGB image (diffusion only). Renders as the terminal
+        // node of the flow chain instead of a heatmap tile.
+        return (
+          <div className="flex h-full w-full flex-col items-center gap-1">
+            <img
+              src={el.url}
+              alt={el.label}
+              className="h-full w-full rounded border border-emerald-500/40 object-cover"
+              style={{ imageRendering: "pixelated" }}
+              title={`${el.label} ${el.shapeText}`}
+            />
+          </div>
+        );
       default:
         return null;
     }

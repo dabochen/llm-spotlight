@@ -1,2 +1,7 @@
 torch>=2.0
 numpy
+
+# DiT (diffusion mode) — optional. Skip if you only use the LM models.
+timm>=0.9         # PatchEmbed, Attention, Mlp blocks used by upstream DiT/models.py
+diffusers>=0.21   # Stable Diffusion VAE for decoding DiT latents to RGB images
+Pillow>=10        # PNG encoding of decoded images for embedding in session.json

@@ -70,19 +70,41 @@ class TracePolicy:
 
 @dataclass
 class ModelInfo:
+    """Unified model registry entry. The `kind` field discriminates between
+    LM models (nanoGPT, GPT-2 — tokens in, tokens out, autoregressive) and
+    diffusion models (DiT — class label + noise in, image latent out,
+    iterative denoising). LM-only fields are optional when kind="diffusion"
+    and vice versa; the loader fills the right ones based on config.json."""
     name: str
     display_name: str
     description: str
-    tokenizer: str           # "char" or "gpt2"
-    n_layer: int
-    n_head: int
-    n_embd: int
-    block_size: int
-    dropout: float
-    bias: bool
-    source: str = "trained"  # "trained" (we train it) or "pretrained" (from HF)
-    pretrained_id: str | None = None  # e.g. "gpt2" for GPT.from_pretrained
-    max_gen_tokens: int = 50          # cap on generate.n
+    # "lm" → autoregressive transformer (existing path).
+    # "diffusion" → diffusion transformer (DiT). Different forward shape,
+    # different fields below, different export pipeline.
+    kind: str = "lm"
+    # --- LM fields (used when kind="lm") ---
+    tokenizer: str = "char"  # "char" or "gpt2"
+    n_layer: int = 0
+    n_head: int = 0
+    n_embd: int = 0
+    block_size: int = 0
+    dropout: float = 0.0
+    bias: bool = True
+    max_gen_tokens: int = 50
+    pretrained_id: str | None = None     # e.g. "gpt2" for GPT.from_pretrained
+    # --- Diffusion fields (used when kind="diffusion") ---
+    depth: int = 0                        # number of transformer blocks
+    hidden_size: int = 0                  # transformer width
+    num_heads: int = 0                    # attention heads (per block)
+    mlp_ratio: float = 4.0                # mlp_hidden = hidden_size * mlp_ratio
+    patch_size: int = 0                   # spatial patch size (DiT-XL/2 → 2)
+    input_size: int = 0                   # latent spatial dim (DiT 256x256 → 32)
+    in_channels: int = 0                  # latent channels (4 for SD VAE)
+    num_classes: int = 0                  # 1000 for ImageNet
+    learn_sigma: bool = True              # DiT predicts (eps, var); halves output channels
+    num_denoise_steps: int = 50           # default DDPM steps for the demo
+    # --- Common ---
+    source: str = "trained"  # "trained" (we train it) or "pretrained" (downloaded)
     trace: TracePolicy = field(default_factory=TracePolicy)
 
     @property
@@ -93,9 +115,13 @@ class ModelInfo:
     def ckpt_path(self) -> Path: return self.dir / "ckpt.pt"
 
     def make_tokenizer(self):
+        if self.kind != "lm":
+            raise ValueError(f"{self.name} is kind={self.kind}; tokenizer only valid for lm")
         return make_tokenizer(self.tokenizer)
 
     def gpt_config(self) -> GPTConfig:
+        if self.kind != "lm":
+            raise ValueError(f"{self.name} is kind={self.kind}; gpt_config only valid for lm")
         tok = self.make_tokenizer()
         return GPTConfig(
             block_size=self.block_size,
@@ -108,38 +134,83 @@ class ModelInfo:
         )
 
     def estimated_params(self) -> int:
-        n = self.n_embd
-        per_block = 12 * n * n + 13 * n
-        tok = self.make_tokenizer()
-        wte = tok.vocab_size * n
-        wpe = self.block_size * n
-        ln_f = 2 * n
-        return wte + wpe + ln_f + self.n_layer * per_block
+        if self.kind == "lm":
+            n = self.n_embd
+            per_block = 12 * n * n + 13 * n
+            tok = self.make_tokenizer()
+            wte = tok.vocab_size * n
+            wpe = self.block_size * n
+            ln_f = 2 * n
+            return wte + wpe + ln_f + self.n_layer * per_block
+        # DiT: rough head count.
+        # patch_embed: in_ch * patch^2 * hidden
+        # t_embedder: 256→hidden→hidden = 2 small linears
+        # y_embedder: num_classes × hidden
+        # pos_embed: num_patches × hidden (fixed)
+        # final: hidden + adaLN(2*hidden) + linear(hidden → patch^2 * out_ch)
+        # per block: ~12*hidden^2 + adaLN(hidden→6*hidden) + small biases
+        h = self.hidden_size
+        out_ch = self.in_channels * (2 if self.learn_sigma else 1)
+        num_patches = (self.input_size // self.patch_size) ** 2
+        patch_embed = self.in_channels * (self.patch_size ** 2) * h
+        t_embed = 256 * h + h * h
+        y_embed = self.num_classes * h
+        pos_embed = num_patches * h
+        per_block = 12 * h * h + 6 * h * h  # attn + mlp + adaLN
+        final = h * h + h * (self.patch_size ** 2) * out_ch
+        return patch_embed + t_embed + y_embed + pos_embed + self.depth * per_block + final
 
     def to_public_dict(self) -> dict:
-        tok = self.make_tokenizer()
-        return {
+        common = {
             "name": self.name,
             "display_name": self.display_name,
             "description": self.description,
-            "tokenizer": self.tokenizer,
+            "kind": self.kind,
             "source": self.source,
-            "n_layer": self.n_layer,
-            "n_head": self.n_head,
-            "n_embd": self.n_embd,
-            "head_dim": self.n_embd // self.n_head,
-            "block_size": self.block_size,
-            "vocab_size": tok.vocab_size,
-            "dropout": self.dropout,
-            "bias": self.bias,
             "estimated_params": self.estimated_params(),
-            "max_gen_tokens": self.max_gen_tokens,
             "has_ckpt": self.ckpt_path.exists(),
             "trace": {
                 "blocks": self.trace.blocks,
                 "heads": self.trace.heads,
                 "max_tensor_cells": self.trace.max_tensor_cells,
             },
+        }
+        if self.kind == "lm":
+            tok = self.make_tokenizer()
+            return {
+                **common,
+                "tokenizer": self.tokenizer,
+                "n_layer": self.n_layer,
+                "n_head": self.n_head,
+                "n_embd": self.n_embd,
+                "head_dim": self.n_embd // self.n_head,
+                "block_size": self.block_size,
+                "vocab_size": tok.vocab_size,
+                "dropout": self.dropout,
+                "bias": self.bias,
+                "max_gen_tokens": self.max_gen_tokens,
+            }
+        # diffusion
+        return {
+            **common,
+            "depth": self.depth,
+            "hidden_size": self.hidden_size,
+            "num_heads": self.num_heads,
+            "head_dim": self.hidden_size // self.num_heads if self.num_heads else 0,
+            "mlp_ratio": self.mlp_ratio,
+            "mlp_hidden": int(self.hidden_size * self.mlp_ratio),
+            "patch_size": self.patch_size,
+            "input_size": self.input_size,
+            "in_channels": self.in_channels,
+            "num_classes": self.num_classes,
+            "learn_sigma": self.learn_sigma,
+            "num_denoise_steps": self.num_denoise_steps,
+            "num_patches": (self.input_size // self.patch_size) ** 2,
+            # Convenience aliases so the webapp can reuse "n_layer"-shaped
+            # logic where it doesn't matter (e.g. config strip rendering).
+            "n_layer": self.depth,
+            "n_head": self.num_heads,
+            "n_embd": self.hidden_size,
         }
 
 
@@ -151,12 +222,38 @@ def load_model_info(name: str) -> ModelInfo:
             f"Create one with: python3 train.py --create {name} --n_layer L --n_head H --n_embd D"
         )
     raw = json.loads(cfg_path.read_text())
+    kind = raw.get("kind", "lm")
+    if kind == "diffusion":
+        if raw["hidden_size"] % raw["num_heads"] != 0:
+            raise ValueError(
+                f"{name}: num_heads ({raw['num_heads']}) must divide hidden_size ({raw['hidden_size']})"
+            )
+        return ModelInfo(
+            name=raw.get("name", name),
+            display_name=raw.get("display_name", name),
+            description=raw.get("description", ""),
+            kind="diffusion",
+            depth=raw["depth"],
+            hidden_size=raw["hidden_size"],
+            num_heads=raw["num_heads"],
+            mlp_ratio=raw.get("mlp_ratio", 4.0),
+            patch_size=raw["patch_size"],
+            input_size=raw["input_size"],
+            in_channels=raw.get("in_channels", 4),
+            num_classes=raw.get("num_classes", 1000),
+            learn_sigma=raw.get("learn_sigma", True),
+            num_denoise_steps=raw.get("num_denoise_steps", 50),
+            source=raw.get("source", "pretrained"),
+            trace=TracePolicy.from_dict(raw.get("trace")),
+        )
+    # lm (default for backward compatibility)
     if raw["n_embd"] % raw["n_head"] != 0:
         raise ValueError(f"{name}: n_head ({raw['n_head']}) must divide n_embd ({raw['n_embd']})")
     return ModelInfo(
         name=raw.get("name", name),
         display_name=raw.get("display_name", name),
         description=raw.get("description", ""),
+        kind="lm",
         tokenizer=raw.get("tokenizer", "char"),
         n_layer=raw["n_layer"],
         n_head=raw["n_head"],

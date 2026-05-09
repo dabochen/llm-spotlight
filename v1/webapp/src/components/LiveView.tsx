@@ -27,7 +27,7 @@ const EMPTY_HL: HighlightRect[] = [];
  *   buffers. Tile data comes from a lazy GPU readback into a Float32Array.
  */
 
-const OP_SYMBOL: Record<NodeType, string> = {
+const OP_SYMBOL: Partial<Record<NodeType, string>> = {
   embedding_lookup: "lookup", add: "+", layernorm: "LN",
   matmul: "×", attention_score: "QKᵀ/√d", causal_mask: "mask",
   softmax: "σ", concat: "cat", gelu: "GELU", weight: "",
@@ -89,13 +89,15 @@ export function LiveView() {
   // path with Canvas-2D + per-tile readbacks.
   const useGpuRender = useStore((s) => s.useGpuRender);
 
+  // Live mode is LM-only; the LM-specific fields on ModelMeta are guaranteed
+  // present here. Cast through `!` to satisfy the now-optional types.
   const arch: ModelArchitecture | null = session
     ? {
-        n_layer: session.model.n_layer,
-        n_head: session.model.n_head,
-        n_embd: session.model.n_embd,
-        block_size: session.model.block_size,
-        vocab_size: session.model.vocab_size,
+        n_layer: session.model.n_layer!,
+        n_head: session.model.n_head!,
+        n_embd: session.model.n_embd!,
+        block_size: session.model.block_size!,
+        vocab_size: session.model.vocab_size!,
       }
     : null;
 

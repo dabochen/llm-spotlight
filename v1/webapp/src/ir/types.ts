@@ -12,9 +12,28 @@ export type NodeType =
   | "softmax"
   | "concat"
   | "gelu"
-  | "weight";
+  | "weight"
+  | "activation"
+  // DiT-specific op types — drive contribution overlays + operator symbols
+  // for the diffusion-transformer integration. See util/contributions.ts.
+  | "dit_adaln"
+  | "dit_modulate_msa"
+  | "dit_modulate_mlp"
+  | "dit_attention"
+  | "dit_residual_msa"
+  | "dit_residual_mlp"
+  | "dit_mlp"
+  | "dit_patch_embed"
+  | "dit_final"
+  | "dit_ddpm_step"
+  | "vae_decode";
 
-export type DataKind = "activation" | "weight";
+/** What `data_ref` points at for a given IR node:
+ *   - "activation": per-step JSON tensor under step_<i>/tensors/
+ *   - "weight":     persistent JSON tensor under weights/ (or .bin for GPU path)
+ *   - "image":      a rendered PNG (the VAE-decoded final image for diffusion).
+ *                   The viewport renders these as <img> tags, not as heatmaps. */
+export type DataKind = "activation" | "weight" | "image";
 
 export interface IRNode {
   id: string;
@@ -38,21 +57,40 @@ export interface ModelMeta {
   name: string;
   display_name: string;
   description: string;
-  tokenizer: string;          // "char" | "gpt2"
+  /** "lm" (autoregressive transformer — nanoGPT, GPT-2) or "diffusion"
+   * (DiT-style — class-conditioned image generation). Determines which
+   * UX surfaces apply (token chips vs denoising slider, etc.). Defaults
+   * to "lm" if absent for backward compat with older registries. */
+  kind?: "lm" | "diffusion";
   source: string;             // "trained" | "pretrained"
-  n_layer: number;
-  n_head: number;
-  n_embd: number;
-  head_dim: number;
-  block_size: number;
-  vocab_size: number;
-  dropout: number;
-  bias: boolean;
   estimated_params: number;
-  max_gen_tokens: number;
   has_ckpt: boolean;
   has_session?: boolean;
   trace?: { blocks: number[] | null; heads: number[] | null; max_tensor_cells: number | null };
+  // LM-specific (present when kind === "lm" or undefined)
+  tokenizer?: string;         // "char" | "gpt2"
+  n_layer?: number;
+  n_head?: number;
+  n_embd?: number;
+  head_dim?: number;
+  block_size?: number;
+  vocab_size?: number;
+  dropout?: number;
+  bias?: boolean;
+  max_gen_tokens?: number;
+  // Diffusion-specific (present when kind === "diffusion")
+  depth?: number;
+  hidden_size?: number;
+  num_heads?: number;
+  mlp_ratio?: number;
+  mlp_hidden?: number;
+  patch_size?: number;
+  input_size?: number;
+  in_channels?: number;
+  num_classes?: number;
+  learn_sigma?: boolean;
+  num_denoise_steps?: number;
+  num_patches?: number;
 }
 
 export interface ModelsManifest {
@@ -93,6 +131,10 @@ export interface SessionStep {
 
 export interface Session {
   model: ModelMeta & { weights_source: string };
+  /** "lm" → autoregressive (token chips, prompt input). "diffusion" →
+   * DiT (denoising-step slider, class label). Optional for backward
+   * compatibility with existing LM sessions that pre-date the field. */
+  kind?: "lm" | "diffusion";
   prompt: string;
   prompt_tokens: number[];
   prompt_strs: string[];
@@ -100,9 +142,16 @@ export interface Session {
   generated_strs: string[];
   completion: string;
   n_steps: number;
-  sampling: { temperature: number; top_k: number | null };
+  sampling: { temperature?: number; top_k?: number | null; sampler?: string; num_steps?: number; seed?: number };
   elapsed_seconds: number;
   steps: SessionStep[];
+  // Diffusion-only fields (present when kind === "diffusion")
+  class_label?: number;
+  num_denoise_steps?: number;
+  /** Path (relative to `demo_data/<model>/`) of the VAE-decoded final
+   * RGB image. Null/missing if the VAE wasn't available at generate time
+   * (so the trace is still useful even without an image preview). */
+  final_image?: string | null;
 }
 
 export interface TensorPayload {

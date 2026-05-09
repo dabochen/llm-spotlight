@@ -14,6 +14,13 @@ export function StepPicker() {
   const setStep = useStore((s) => s.setStep);
   if (!session) return null;
 
+  // Diffusion sessions have no tokens; render a denoising-step scrubber
+  // instead of the per-token chip strip. Same nav-row footprint so the
+  // grid doesn't reflow when switching model kind.
+  if (session.kind === "diffusion") {
+    return <DenoisingStepNav />;
+  }
+
   const promptLen = session.prompt_strs.length;
 
   return (
@@ -94,6 +101,63 @@ export function StepPicker() {
             step {currentStep} (no static-trace data — generated in live mode)
           </span>
         )}
+      </div>
+    </div>
+  );
+}
+
+/** Diffusion equivalent of StepPicker: a slider scrubber over the
+ * num_denoise_steps trajectory. Each step has an associated timestep_value
+ * (the actual diffusion noise level, from ~999 down to ~0). The decoded
+ * final image lives as the "decoded_image" IR node (shown in the left
+ * tree + as the terminal node in flow mode), not in this nav row. */
+function DenoisingStepNav() {
+  const session = useStore((s) => s.session)!;
+  const currentStep = useStore((s) => s.currentStep);
+  const setStep = useStore((s) => s.setStep);
+
+  const total = session.n_steps;
+  const stepMeta = session.steps[currentStep];
+  // SessionStep is a discriminated union in practice; the diffusion exporter
+  // adds `timestep_value` and `denoising_step` fields. Read defensively.
+  const t = (stepMeta as unknown as { timestep_value?: number })?.timestep_value;
+  const cls = session.class_label;
+
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex items-baseline gap-2">
+        <span className="text-[10px] uppercase tracking-wide text-zinc-500">Denoising step</span>
+        <span className="font-mono text-[11px] text-zinc-400">
+          {currentStep + 1} / {total}
+        </span>
+        <span className="text-[10px] text-zinc-500">
+          (drag to scrub, or use ←/→)
+        </span>
+        <span className="ml-auto font-mono text-[11px] text-zinc-500">
+          {session.elapsed_seconds.toFixed(2)}s · ddpm
+        </span>
+      </div>
+      <div className="flex items-center gap-3">
+        <input
+          type="range"
+          min={0}
+          max={Math.max(0, total - 1)}
+          value={currentStep}
+          onChange={(e) => setStep(Number(e.target.value))}
+          className="h-1 flex-1 accent-amber-500"
+        />
+        <span className="w-32 shrink-0 font-mono text-[11px] text-zinc-400">
+          t = {t ?? "?"}
+        </span>
+      </div>
+      <div className="flex items-center gap-2 text-[11px] text-zinc-500">
+        <span>
+          class:&nbsp;
+          <span className="font-mono text-zinc-300">{cls ?? "?"}</span>
+        </span>
+        <span className="ml-auto text-zinc-600">
+          x_t → ε predicted → x_{"{t-1}"} → decoded_image
+        </span>
       </div>
     </div>
   );

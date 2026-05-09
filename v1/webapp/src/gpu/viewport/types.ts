@@ -76,6 +76,18 @@ export type OverlayElement =
       kind: "row-divider";
       id: string;
       rect: Rect;             // very thin Rect for a separator line
+    }
+  | {
+      /** Image overlay — rendered as an <img> rather than a tile. Used for
+       * the diffusion `decoded_image` node in flow mode (the VAE-decoded
+       * RGB result). The viewport renders the PNG inline at the rect, so
+       * the flow chain visually ends with an actual picture. */
+      kind: "image";
+      id: string;
+      rect: Rect;
+      url: string;
+      label: string;
+      shapeText: string;
     };
 
 /** What the layout engine produces for the viewport on every render. */
