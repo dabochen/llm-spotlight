@@ -69,6 +69,10 @@ interface State {
   setModel: (name: string) => Promise<void>;
   setStep: (idx: number) => Promise<void>;
   generate: (prompt: string, n: number, temperature?: number, topK?: number | null) => Promise<void>;
+  /** Diffusion-mode equivalent of generate. Posts {class_label, num_steps,
+   * seed} to /api/generate (server dispatches on model.kind). Reuses the
+   * same generating/sessionError state as the LM path. */
+  generateDiffusion: (classLabel: number, numSteps?: number, seed?: number) => Promise<void>;
   /** One-shot: download a model's weights + export a default session, so it
    * has demo data to render. Used by the "Download model" button when the
    * selected model has no demo_data on disk (e.g. fresh clone + gpt2_small). */
@@ -162,7 +166,12 @@ export const useStore = create<State>((set, get) => ({
     // a model that isn't compatible, drop back to flow so we don't try to
     // fetch nonexistent binaries.
     const target = get().models.find((m) => m.name === name);
-    const downgrade = get().viewMode === "live" && target?.tokenizer !== "char";
+    // Live mode only supports LM models with a char tokenizer. If the user
+    // switches to a model that isn't compatible (a diffusion model OR a
+    // BPE LM), drop back to flow so we don't try to run an LM-shaped live
+    // forward pass against the wrong architecture.
+    const downgrade = get().viewMode === "live"
+      && (target?.kind === "diffusion" || target?.tokenizer !== "char");
     // Evict the prior model's GPU tensor cache so we don't carry hundreds
     // of MB of orphan buffers across a model switch.
     const prevModel = get().currentModel;
@@ -208,9 +217,16 @@ export const useStore = create<State>((set, get) => ({
       const ir = await fetchIR(model, idx);
       const prevId = get().selectedNodeId;
       const stillThere = prevId && ir.nodes.some((n) => n.id === prevId);
+      // Default node when the previous selection isn't in the new IR.
+      // For diffusion: prefer "x_t" (the noisy latent) — visually meaningful.
+      // For LM: nodes[0] is the input token embeds, the natural starting point.
+      const fallbackId =
+        ir.nodes.find((n) => n.id === "x_t")?.id
+          ?? ir.nodes[0]?.id
+          ?? null;
       set({
         ir,
-        selectedNodeId: stillThere ? prevId : ir.nodes[0]?.id ?? null,
+        selectedNodeId: stillThere ? prevId : fallbackId,
       });
       if (get().viewMode === "flow") {
         get().preloadAllTensors();
@@ -245,6 +261,42 @@ export const useStore = create<State>((set, get) => ({
       try {
         const { disposeWeights } = await import("../gpu/weights");
         disposeWeights(model);
+        const { disposeByPrefix } = await import("../gpu/tensorCache");
+        disposeByPrefix(`${model}|`);
+      } catch { /* gpu module may not have loaded yet — fine */ }
+      await get().setStep(session.n_steps - 1);
+    } catch (e: unknown) {
+      set({ sessionError: e instanceof Error ? e.message : String(e) });
+    } finally {
+      set({ generating: false });
+    }
+  },
+
+  generateDiffusion: async (classLabel, numSteps, seed = 0) => {
+    const model = get().currentModel;
+    if (!model) {
+      set({ sessionError: "no model selected" });
+      return;
+    }
+    set({ generating: true, sessionError: null });
+    try {
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model,
+          class_label: classLabel,
+          num_steps: numSteps,
+          seed,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+        throw new Error(err.error || `HTTP ${res.status}`);
+      }
+      const session: Session = await res.json();
+      set({ session, tensorCache: {}, allStepIRs: {}, selectedCell: null });
+      try {
         const { disposeByPrefix } = await import("../gpu/tensorCache");
         disposeByPrefix(`${model}|`);
       } catch { /* gpu module may not have loaded yet — fine */ }
@@ -304,6 +356,9 @@ export const useStore = create<State>((set, get) => ({
     if (!ir || !currentModel) return;
     const missing = ir.nodes.filter((n) => {
       if (!n.data_ref) return false;
+      // Skip image nodes (PNGs, not JSON tensors); they're handled by the
+      // viewport's special-case <img> renderer rather than the tensor cache.
+      if (n.data_kind === "image") return false;
       const key = n.data_kind === "weight"
         ? `${currentModel}|w|${n.id}`
         : `${currentModel}|${currentStep}|${n.id}`;

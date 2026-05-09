@@ -15,7 +15,7 @@ import { inferScheme } from "../../util/attention";
 import { parseAttnNodeId } from "../../util/attention";
 import type { Layout, OverlayElement, TileDescriptor } from "./types";
 
-const OP_SYMBOL: Record<NodeType, string> = {
+const OP_SYMBOL: Record<string, string> = {
   embedding_lookup: "lookup",
   add: "+",
   layernorm: "LN",
@@ -26,6 +26,19 @@ const OP_SYMBOL: Record<NodeType, string> = {
   concat: "cat",
   gelu: "GELU",
   weight: "",
+  activation: "",
+  // Diffusion-mode ops introduced by the DiT exporter:
+  vae_decode: "VAE.decode",
+  dit_adaln: "Linear∘SiLU",
+  dit_attention: "MHSA",
+  dit_mlp: "MLP",
+  dit_modulate_msa: "modulate",
+  dit_modulate_mlp: "modulate",
+  dit_residual_msa: "+gate",
+  dit_residual_mlp: "+gate",
+  dit_patch_embed: "patch",
+  dit_final: "final",
+  dit_ddpm_step: "DDPM",
 };
 
 /** Operator slot width in CSS px. The HTML overlay renders the symbol in
@@ -36,9 +49,11 @@ const OP_SYMBOL: Record<NodeType, string> = {
 function operatorWidth(symbol: string): number {
   if (!symbol || symbol === "+" || symbol === "×" || symbol === "=" || symbol === "σ") return 20;
   if (symbol === "LN" || symbol === "cat") return 30;
-  if (symbol === "GELU" || symbol === "mask") return 50;
-  if (symbol === "lookup") return 60;
+  if (symbol === "GELU" || symbol === "mask" || symbol === "MHSA" || symbol === "MLP") return 50;
+  if (symbol === "lookup" || symbol === "patch" || symbol === "final") return 60;
+  if (symbol === "modulate" || symbol === "+gate" || symbol === "DDPM") return 70;
   if (symbol === "QKᵀ/√d") return 70;
+  if (symbol === "VAE.decode" || symbol === "Linear∘SiLU") return 90;
   // Fallback for ","/unknown: rough mono-char width estimate.
   return Math.max(20, symbol.length * 10);
 }
@@ -141,6 +156,11 @@ export interface FlowLayoutInput {
    * caller passes the live shapes here. Layout uses these for tile pixel
    * sizing AND for the displayed shape label. Falls back to node.shape. */
   shapeOverrides?: Map<string, [number, number]>;
+  /** Cache-buster appended as `?v=<imageVersion>` to image overlay URLs.
+   * The PNG path (e.g. `final.png`) is stable across regenerates, so
+   * without this the browser serves the previous run's image from cache.
+   * Pass something that changes per generate (e.g. session.elapsed_seconds). */
+  imageVersion?: string | number;
 }
 
 export function flowLayout(inp: FlowLayoutInput): Layout {
@@ -252,8 +272,28 @@ export function flowLayout(inp: FlowLayoutInput): Layout {
       });
       cursorX += ow + tileGap;
     }
-    // Output tile
-    {
+    // Output: either a tensor tile (rendered via WGSL) or an image overlay
+    // (rendered as <img>). The image branch is for the diffusion
+    // `decoded_image` node — it's a PNG, not a 2D tensor heatmap.
+    if (panelNode.data_kind === "image" && panelNode.data_ref) {
+      // Cap displayed image at a reasonable size so a 256×256 PNG doesn't
+      // dominate the panel row.
+      const maxImgPx = Math.max(cellPx * 32, 96);
+      const w = maxImgPx;
+      const h = maxImgPx;
+      const v = inp.imageVersion;
+      const baseUrl = `demo_data/${model}/step_${step}/${panelNode.data_ref}`;
+      const url = v !== undefined ? `${baseUrl}?v=${v}` : baseUrl;
+      overlays.push({
+        kind: "image",
+        id: `panel:${panelNode.id}/img`,
+        rect: { x: cursorX, y: tileRowY + (rowMaxH - h), w, h },
+        url,
+        label: panelNode.label,
+        shapeText: `[${panelNode.shape.join("×")}]`,
+      });
+      cursorX += w;
+    } else {
       const sh = tileShapes[tileShapes.length - 1];
       const w = sh[1] * cellPx;
       const h = sh[0] * cellPx;

@@ -22,7 +22,7 @@ const EMPTY_HL: HighlightRect[] = [];
  * row i of A and column j of B both highlight.
  */
 
-const OP_SYMBOL: Record<NodeType, string> = {
+const OP_SYMBOL: Partial<Record<NodeType, string>> = {
   embedding_lookup: "lookup",
   add: "+",
   layernorm: "LN",

@@ -5,9 +5,11 @@ import { Timeline } from "./components/Timeline";
 import { Inspector } from "./components/Inspector";
 import { MatrixHeatmap } from "./components/MatrixHeatmap";
 import { PromptBox } from "./components/PromptBox";
+import { DiffusionControls } from "./components/DiffusionControls";
 import { StepPicker } from "./components/StepPicker";
 import { FlowView } from "./components/FlowView";
 import { LiveView } from "./components/LiveView";
+import { LiveDiTView } from "./components/LiveDiTView";
 import { ModelSelector, ConfigStrip } from "./components/ModelSelector";
 import { isGPUSupported } from "./gpu/device";
 import { inferScheme } from "./util/attention";
@@ -27,6 +29,56 @@ function escChar(s: string): string {
 }
 
 type Mode = "single" | "flow" | "live";
+
+/** Renders an "image" data_kind node (e.g. the VAE-decoded final RGB
+ * image for diffusion). The IR node's `data_ref` is relative to the
+ * step directory (e.g. "../final.png" → resolves to demo_data/<model>/final.png).
+ * We render it inline with a brief explanation of how it's derived from
+ * the previous tensor in the chain. */
+function ImageNodeView({ node }: { node: import("./ir/types").IRNode }) {
+  const currentModel = useStore((s) => s.currentModel);
+  const currentStep = useStore((s) => s.currentStep);
+  const session = useStore((s) => s.session);
+  if (!currentModel || !node.data_ref) return null;
+  // data_ref is relative to step_<step>/ — resolve via simple join.
+  // Append ?v=<elapsed_seconds> as a cache-buster so the browser doesn't
+  // serve the previous run's PNG when the user regenerates (the file path
+  // is stable but the content changes — without this, `<img src>` skips
+  // the network request and shows stale data).
+  const ver = session?.elapsed_seconds ?? 0;
+  const url = `demo_data/${currentModel}/step_${currentStep}/${node.data_ref}?v=${ver}`;
+  const inputId = node.inputs[0];
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-zinc-800 px-3 py-1.5">
+        <KindChip node={node} />
+        <span className="font-mono text-xs text-zinc-100">{node.label}</span>
+        <AxesChip node={node} />
+        <span className="font-mono text-[10px] text-zinc-500">{node.id}</span>
+        <span className="ml-auto rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-200">
+          PNG · {node.shape.join("×")}
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col items-center justify-center gap-3 overflow-auto p-6">
+        <img
+          src={url}
+          alt={node.label}
+          className="max-h-[70%] max-w-[70%] rounded border border-zinc-700 bg-zinc-900 shadow-lg"
+          style={{ imageRendering: "pixelated" }}
+        />
+        <div className="max-w-2xl space-y-2 text-center">
+          <div className="font-mono text-[11px] text-zinc-300">{node.formula_template}</div>
+          {inputId && (
+            <div className="text-[11px] text-zinc-500">
+              derived from <code className="rounded bg-zinc-900 px-1 font-mono text-zinc-300">{inputId}</code>
+              {" "}— the final-step latent before VAE decoding
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /** Live-mode equivalent of StepPicker — sits in nav row 4 when viewMode is
  * "live". Reads its data + callbacks from store.liveControl, which is
@@ -86,37 +138,92 @@ function LiveControlBar() {
 function NeedsDownloadScreen({ model }: { model: ReturnType<typeof useStore.getState>["models"][number] }) {
   const fetchModel = useStore((s) => s.fetchModel);
   const fetchingModel = useStore((s) => s.fetchingModel);
+  const generating = useStore((s) => s.generating);
+  const generateDiffusion = useStore((s) => s.generateDiffusion);
   const sessionError = useStore((s) => s.sessionError);
   const isFetchingThis = fetchingModel === model.name;
-  // Rough estimate: ckpt + serialized tensors. For gpt2_small ~600 MB.
-  const sizeHint = model.name === "gpt2_small" ? "~600 MB" : "";
+  // Rough estimate: ckpt + serialized tensors per model.
+  const sizeHint =
+    model.name === "gpt2_small" ? "~600 MB" :
+    model.name === "dit_xl_2" ? "~2.8 GB (DiT ckpt + SD VAE)" : "";
+
+  // Three distinct states this screen handles:
+  //   1. has_ckpt=false               → big "Download" button (fetches ckpt + runs a sample session)
+  //   2. has_ckpt=true,  has_session=false → "Generate sample" button (run inference now)
+  //   3. fetchingModel===this.name    → spinner / disabled
+  const ckptReady = !!model.has_ckpt;
+  const isDiT = model.kind === "diffusion";
+  const isWorking = !!fetchingModel || generating;
+
   return (
     <div className="grid h-full place-items-center p-6 text-center">
       <div className="max-w-md space-y-4">
         <div>
           <div className="mb-1 font-semibold text-zinc-100">{model.display_name}</div>
-          <div className="font-mono text-xs text-zinc-500">{model.name} · not downloaded yet</div>
+          <div className="font-mono text-xs text-zinc-500">
+            {model.name} · {ckptReady ? "weights downloaded" : "not downloaded yet"}
+          </div>
         </div>
-        <p className="text-sm text-zinc-400">
-          This model's weights and demo data aren't bundled with the repo
-          {sizeHint && <> ({sizeHint})</>}. Download once and the rest of the
-          UI works normally — switching between modes, generating new tokens,
-          inspecting tensors, etc.
-        </p>
-        <button
-          onClick={() => fetchModel(model.name)}
-          disabled={!!fetchingModel}
-          className="rounded border border-amber-500 bg-amber-500/10 px-4 py-2 text-sm font-medium text-amber-200 hover:bg-amber-500/20 disabled:opacity-50"
-        >
-          {isFetchingThis
-            ? "Downloading… (this can take a minute)"
-            : `Download ${model.display_name}${sizeHint ? ` (${sizeHint})` : ""}`}
-        </button>
+
+        {ckptReady && isDiT ? (
+          <>
+            <div className="rounded border border-emerald-500/30 bg-emerald-500/[0.04] p-3 text-left text-xs text-zinc-300">
+              <div className="mb-1 font-semibold text-emerald-300">Weights ready ✓</div>
+              <div>
+                The DiT-XL/2 checkpoint (2.7 GB) is on disk and verified
+                loadable. Click below to run a 50-step DDPM denoise
+                (~20–30 s on CPU) — the trace and final image will be
+                captured for visualization.
+              </div>
+            </div>
+          </>
+        ) : ckptReady ? (
+          <p className="text-sm text-zinc-400">
+            Weights are on disk but no sample session has been generated yet.
+            Click below to generate one.
+          </p>
+        ) : (
+          <p className="text-sm text-zinc-400">
+            This model's weights and demo data aren't bundled with the repo
+            {sizeHint && <> ({sizeHint})</>}. Download once and the rest of the
+            UI works normally — switching between modes, generating new tokens,
+            inspecting tensors, etc.
+          </p>
+        )}
+
+        {/* Action button.
+              - DiT + ckpt ready (no session): trigger generateDiffusion with
+                a default class. /api/generate dispatches on model.kind.
+              - Otherwise (no ckpt, or LM model needing a session):
+                fetchModel runs the download + default-prompt session. */}
+        {ckptReady && isDiT ? (
+          <button
+            onClick={() => generateDiffusion(207, 50, 0)}
+            disabled={isWorking}
+            className="rounded border border-amber-500 bg-amber-500/10 px-4 py-2 text-sm font-medium text-amber-200 hover:bg-amber-500/20 disabled:opacity-50"
+          >
+            {generating ? "Denoising… (this takes ~25 s on CPU)" : "Generate sample (class 207, 50 steps)"}
+          </button>
+        ) : (
+          <button
+            onClick={() => fetchModel(model.name)}
+            disabled={isWorking}
+            className="rounded border border-amber-500 bg-amber-500/10 px-4 py-2 text-sm font-medium text-amber-200 hover:bg-amber-500/20 disabled:opacity-50"
+          >
+            {isFetchingThis
+              ? "Working…"
+              : ckptReady
+                ? `Generate sample for ${model.display_name}`
+                : `Download ${model.display_name}${sizeHint ? ` (${sizeHint})` : ""}`}
+          </button>
+        )}
+
         {sessionError && (
           <div className="font-mono text-[11px] text-red-400">error: {sessionError}</div>
         )}
+
         <div className="flex items-center justify-center gap-2 pt-2 text-[11px] text-zinc-600">
-          <span>or switch to a different model:</span>
+          <span>switch model:</span>
           <ModelSelector />
         </div>
       </div>
@@ -125,15 +232,22 @@ function NeedsDownloadScreen({ model }: { model: ReturnType<typeof useStore.getS
 }
 
 function ViewSwitcher({
-  mode, onChange, liveTokenizer,
-}: { mode: Mode; onChange: (m: Mode) => void; liveTokenizer: string | null }) {
+  mode, onChange, liveTokenizer, modelKind,
+}: { mode: Mode; onChange: (m: Mode) => void; liveTokenizer: string | null; modelKind: "lm" | "diffusion" }) {
   const liveOk = isGPUSupported();
-  const liveDisabledReason = !isGPUSupported()
+  // Live mode supports both kinds now:
+  //   - LM: autoregressive next-token forward pass (existing).
+  //   - Diffusion: iterative DDPM denoising via DiT WGSL kernels (Phase 3,
+  //     under construction — the LiveDiTView shows a progress placeholder
+  //     while individual kernels are being landed).
+  const liveDisabledReason = !liveOk
     ? "WebGPU not available — try a recent Chrome / Edge / Firefox Nightly"
     : "";
-  // Tokenizer no longer gates live mode — both char and gpt2 BPE are
-  // supported. Kept the param for future per-tokenizer hints.
+  // Tokenizer + modelKind no longer gate live mode — both char/gpt2 BPE
+  // and DiT diffusion live paths exist now. Kept the params for future
+  // mode-specific hints (e.g. "DiT live runs ~30s per denoise step").
   void liveTokenizer;
+  void modelKind;
 
   const Btn = ({ value, label, disabled = false, title = "" }: {
     value: Mode; label: string; disabled?: boolean; title?: string
@@ -179,8 +293,16 @@ export default function App() {
   const flowCellPx = useStore((s) => s.flowCellPx);
   const setFlowCellPx = useStore((s) => s.setFlowCellPx);
   const loadingAtlas = useStore((s) => s.loadingAtlas);
-  const useGpuRender = useStore((s) => s.useGpuRender);
+  const storedUseGpuRender = useStore((s) => s.useGpuRender);
   const setUseGpuRender = useStore((s) => s.setUseGpuRender);
+  // Force WebGPU render ON for diffusion sessions. The Canvas-2D path's
+  // per-cell highlight overlays struggle with DiT's huge 256×1152 tiles
+  // (stack of HTML canvases vs single shared GPU canvas), and the WebGPU
+  // contribution overlay is much sharper at this scale. The toggle is
+  // hidden when in DiT mode so the user can't accidentally fall back.
+  const sessionKind = session?.kind ?? session?.model.kind ?? "lm";
+  const isDiffusion = sessionKind === "diffusion";
+  const useGpuRender = isDiffusion ? true : storedUseGpuRender;
 
   const [tensor, setTensor] = useState<Tensor2D | null>(null);
   const [loading, setLoading] = useState(false);
@@ -242,28 +364,32 @@ export default function App() {
     );
   }
 
-  if (sessionError && !session) {
-    return (
-      <div className="grid h-full place-items-center p-6 text-center">
-        <div>
-          <div className="mb-2 font-semibold text-red-400">No session for this model</div>
-          <div className="font-mono text-xs text-zinc-400">{sessionError}</div>
-          <div className="mt-3 text-xs text-zinc-500">
-            Generate one: type a prompt above and click <span className="text-amber-300">generate</span>,
-            or run <code className="rounded bg-zinc-900 px-1">python3 v1/exporter/generate.py --model &lt;name&gt; --prompt "..." --n 20</code>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   if (!session) {
-    // If the selected model has no demo_data on disk yet (e.g. fresh clone +
-    // gpt2_small), surface a download CTA — the model dropdown is also
-    // shown so users can pick a different model that's already loaded.
+    // Two no-session cases worth distinguishing:
+    //   1. Selected model has no demo_data on disk → render the download
+    //      CTA. NeedsDownloadScreen surfaces sessionError inline so a fetch
+    //      failure doesn't replace the whole UI with a generic error
+    //      screen — the user can retry from the same screen they started.
+    //   2. Genuinely-broken session for a model that *should* have one
+    //      (server down, malformed JSON, etc.) → fall through to the
+    //      legacy error screen below.
     const selectedModel = useStore.getState().models.find((m) => m.name === useStore.getState().currentModel);
     if (selectedModel && selectedModel.has_session === false) {
       return <NeedsDownloadScreen model={selectedModel} />;
+    }
+    if (sessionError) {
+      return (
+        <div className="grid h-full place-items-center p-6 text-center">
+          <div>
+            <div className="mb-2 font-semibold text-red-400">No session for this model</div>
+            <div className="font-mono text-xs text-zinc-400">{sessionError}</div>
+            <div className="mt-3 text-xs text-zinc-500">
+              Generate one: type a prompt above and click <span className="text-amber-300">generate</span>,
+              or run <code className="rounded bg-zinc-900 px-1">python3 v1/exporter/generate.py --model &lt;name&gt; --prompt "..." --n 20</code>
+            </div>
+          </div>
+        </div>
+      );
     }
     return <div className="grid h-full place-items-center text-zinc-500">Loading…</div>;
   }
@@ -291,7 +417,12 @@ export default function App() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <ModelSelector />
-          <PromptBox />
+          {/* PromptBox is LM-shaped (prompt + n + temperature + top-k).
+              For diffusion models swap in a class-label / step / seed bar
+              that drives the parallel /api/generate code path. */}
+          {(session?.kind ?? session?.model.kind ?? "lm") === "diffusion"
+            ? <DiffusionControls />
+            : <PromptBox />}
         </div>
       </header>
 
@@ -310,19 +441,31 @@ export default function App() {
           mode={viewMode}
           onChange={setViewMode}
           liveTokenizer={session?.model.tokenizer ?? null}
+          modelKind={session?.kind ?? session?.model.kind ?? "lm"}
         />
-        {isGPUSupported() && (
+        {/* Toggle hidden for diffusion models — WebGPU is forced on there
+            (see useGpuRender derivation above). The Canvas-2D path doesn't
+            scale well to DiT's 256×1152 tiles. */}
+        {isGPUSupported() && !isDiffusion && (
           <button
-            onClick={() => setUseGpuRender(!useGpuRender)}
+            onClick={() => setUseGpuRender(!storedUseGpuRender)}
             className={`rounded border px-2 py-0.5 font-mono text-[10px] ${
-              useGpuRender
+              storedUseGpuRender
                 ? "border-emerald-500/60 bg-emerald-500/10 text-emerald-200"
                 : "border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-zinc-200"
             }`}
             title="Render via the WebGPU viewport instead of Canvas-2D tiles. Applies to single, flow, and live modes."
           >
-            {useGpuRender ? "WebGPU render ON" : "WebGPU render OFF"}
+            {storedUseGpuRender ? "WebGPU render ON" : "WebGPU render OFF"}
           </button>
+        )}
+        {isDiffusion && (
+          <span
+            className="rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-200"
+            title="Diffusion sessions force WebGPU rendering — Canvas-2D doesn't scale to DiT's large per-patch tiles."
+          >
+            WebGPU render ON (diffusion)
+          </span>
         )}
         {viewMode === "flow" && (
           <label className="flex items-center gap-1 text-[11px] text-zinc-500">
@@ -358,14 +501,16 @@ export default function App() {
       </div>
 
       {/* Row 4 — Generation-step navigation.
-          Static modes (single, flow): StepPicker chips for stepping through
-            the PyTorch trace.
-          Live mode: the parallel control surface — next-token / verify
-            buttons + the per-pass chip strip + status, sourced from
-            store.liveControl which LiveView publishes to.
-          Putting both in the same nav slot keeps "what step am I on" in
-          one consistent place across all three modes. */}
-      {viewMode !== "live" ? (
+          Three branches:
+            1. Static (single, flow) modes — StepPicker (token chips for
+               LM, denoising slider for diffusion via DenoisingStepNav).
+            2. LM live mode — LiveControlBar (next-token button +
+               per-pass chip strip + status), sourced from store.liveControl
+               that LiveView publishes to.
+            3. Diffusion live mode — same DenoisingStepNav as static, since
+               the live DiT orchestrator (Phase 3) will eventually share
+               step state with the static path. */}
+      {viewMode !== "live" || isDiffusion ? (
         <div className="col-span-3 border-b border-zinc-800 bg-zinc-900/60 px-3 py-2">
           <StepPicker />
         </div>
@@ -381,7 +526,7 @@ export default function App() {
         {viewMode === "flow" ? (
           useGpuRender ? <FlowViewport /> : <FlowView />
         ) : viewMode === "live" ? (
-          <LiveView />
+          isDiffusion ? <LiveDiTView /> : <LiveView />
         ) : (
           <>
             {irError && (
@@ -389,14 +534,19 @@ export default function App() {
                 <div>{irError}</div>
               </div>
             )}
-            {/* Branch for tensors the static trace skipped (data_ref null).
+            {/* Image nodes (e.g. the diffusion final.png) bypass the
+                tensor-rendering path entirely — we just <img> the file. */}
+            {!irError && node && node.data_kind === "image" && node.data_ref ? (
+              <ImageNodeView node={node} />
+            ) :
+            /* Branch for tensors the static trace skipped (data_ref null).
                 The Canvas-2D path can't show them — there's no JSON to read.
                 But the WebGPU path CAN render weights even when skipped, by
                 fetching the .bin directly into a GPUBuffer (the fragment
                 shader only touches visible pixels, so a 50K×768 wte is fine).
                 So we only short-circuit to "tensor not stored" when EITHER
-                WebGPU is off OR the node is an activation. */}
-            {!irError && node && node.data_ref === null
+                WebGPU is off OR the node is an activation. */
+            !irError && node && node.data_ref === null
                 && !(useGpuRender && node.data_kind === "weight") ? (
               <div className="grid h-full place-items-center p-6 text-center">
                 <div className="max-w-md">

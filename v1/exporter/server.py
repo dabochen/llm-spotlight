@@ -86,27 +86,47 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         model_name = body.get("model", DEFAULT_MODEL)
-        prompt = body.get("prompt", "")
-        n = int(body.get("n", 20))
-        temperature = float(body.get("temperature", 0.0))
-        top_k = body.get("top_k")
-        if top_k is not None:
-            top_k = int(top_k)
-        use_ckpt = not bool(body.get("random", False))
 
-        if not isinstance(prompt, str) or not prompt:
-            _send_json(self, 400, {"error": "prompt must be a non-empty string"})
-            return
-        if n < 1 or n > 50:
-            _send_json(self, 400, {"error": "n must be between 1 and 50"})
+        # Dispatch on model kind. LM bodies have {prompt, n, temperature,
+        # top_k}; diffusion bodies have {class_label, num_steps, seed}.
+        from mri_config import list_models
+        info = next((m for m in list_models() if m.name == model_name), None)
+        if info is None:
+            _send_json(self, 404, {"error": f"unknown model {model_name}"})
             return
 
         try:
-            with _lock:
-                session = generate_session(
-                    model_name, prompt, n_new_tokens=n,
-                    temperature=temperature, top_k=top_k, use_ckpt=use_ckpt,
-                )
+            if info.kind == "diffusion":
+                from generate_dit import generate_dit_session
+                class_label = int(body.get("class_label", 207))
+                num_steps = body.get("num_steps")
+                if num_steps is not None:
+                    num_steps = int(num_steps)
+                seed = int(body.get("seed", 0))
+                with _lock:
+                    session = generate_dit_session(
+                        model_name, class_label=class_label,
+                        num_denoise_steps=num_steps, seed=seed,
+                    )
+            else:
+                prompt = body.get("prompt", "")
+                n = int(body.get("n", 20))
+                temperature = float(body.get("temperature", 0.0))
+                top_k = body.get("top_k")
+                if top_k is not None:
+                    top_k = int(top_k)
+                use_ckpt = not bool(body.get("random", False))
+                if not isinstance(prompt, str) or not prompt:
+                    _send_json(self, 400, {"error": "prompt must be a non-empty string"})
+                    return
+                if n < 1 or n > 50:
+                    _send_json(self, 400, {"error": "n must be between 1 and 50"})
+                    return
+                with _lock:
+                    session = generate_session(
+                        model_name, prompt, n_new_tokens=n,
+                        temperature=temperature, top_k=top_k, use_ckpt=use_ckpt,
+                    )
         except Exception as e:
             traceback.print_exc()
             _send_json(self, 500, {"error": str(e)})
@@ -117,8 +137,10 @@ class Handler(BaseHTTPRequestHandler):
     def _handle_fetch_model(self):
         """Downloads weights + exports a default session for a model. For
         gpt2_small this triggers the HuggingFace download (~500 MB ckpt).
-        Idempotent — if demo_data already exists this just no-ops with a
-        success response. Blocks until done; the UI shows a spinner."""
+        For DiT-XL/2 it fetches the Facebook ckpt (~2.7 GB) plus the
+        Stable Diffusion VAE (~80 MB). Idempotent — if demo_data already
+        exists this short-circuits to success. Blocks until done; the UI
+        shows a spinner."""
         length = int(self.headers.get("Content-Length", "0"))
         try:
             body = json.loads(self.rfile.read(length) or b"{}")
@@ -134,26 +156,63 @@ class Handler(BaseHTTPRequestHandler):
             _send_json(self, 200, {"ok": True, "already_present": True})
             return
 
-        # Pick a sensible default prompt per tokenizer. We're not letting the
-        # user pick one here — fetch_model is "make this model usable", and
-        # the user picks their own prompt afterwards via /api/generate.
         try:
             info = next((m for m in list_models() if m.name == model_name), None)
             if info is None:
                 _send_json(self, 404, {"error": f"unknown model {model_name}"})
                 return
-            default_prompt = "the king is" if info.tokenizer == "char" else "The king is"
             with _lock:
-                generate_session(
-                    model_name, default_prompt,
-                    n_new_tokens=5, temperature=0.0, top_k=None, use_ckpt=True,
-                )
+                if info.kind == "diffusion":
+                    self._fetch_diffusion(info)
+                else:
+                    self._fetch_lm(info)
         except Exception as e:
             traceback.print_exc()
             _send_json(self, 500, {"error": str(e)})
             return
 
         _send_json(self, 200, {"ok": True, "already_present": False})
+
+    def _fetch_lm(self, info) -> None:
+        """LM path: pick a default prompt and call generate_session, which
+        downloads weights from HuggingFace if needed."""
+        default_prompt = "the king is" if info.tokenizer == "char" else "The king is"
+        generate_session(
+            info.name, default_prompt,
+            n_new_tokens=5, temperature=0.0, top_k=None, use_ckpt=True,
+        )
+
+    def _fetch_diffusion(self, info) -> None:
+        """Diffusion path: download the DiT ckpt, then run a default
+        50-step denoising session and capture per-step intermediates.
+
+        - DiT ckpt is required (~2.7 GB). If it fails the call errors.
+        - SD VAE is best-effort — only needed for decoding the final
+          latent to an RGB image (image-preview UX). If diffusers can't
+          import in this env (common: transformers/peft version skew),
+          we downgrade to a warning and skip it.
+        - generate_dit_session writes session.json + step_*/ + vocab.json
+          under demo_data/<model>/ so has_session flips to true and the
+          webapp advances past the download screen."""
+        from dit_loader import download_dit_xl2, download_vae
+        from generate_dit import generate_dit_session
+        ckpt_path = info.dir / "ckpt.pt"
+        vae_dir = info.dir / "vae"
+        download_dit_xl2(ckpt_path)
+        try:
+            download_vae(vae_dir)
+        except Exception as e:
+            # VAE is optional. Image decoding (Phase 2) will surface this
+            # again when actually needed.
+            print(
+                f"[server] VAE fetch skipped: {e}\n"
+                f"[server]   DiT trace doesn't need the VAE; image decoding does.",
+                file=sys.stderr,
+            )
+        # Default session: golden retriever (class 207) at the model's
+        # configured num_denoise_steps. The user can re-run with a different
+        # class via /api/generate later.
+        generate_dit_session(info.name, class_label=207)
 
 
 def main():
